@@ -251,7 +251,7 @@ export function Sidebar() {
           onClick={toggleSidebar}
           aria-label="Show sidebar"
           title="Show sidebar"
-          className="liquid-glass liquid-press fixed top-3.5 left-4 z-(--z-web-chrome) hidden h-10 items-center gap-2 rounded-full px-3 text-primary shadow-glass transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-[1.03] active:scale-[0.97] sm:inline-flex"
+          className="liquid-glass liquid-press fixed top-3.5 left-4 z-(--z-web-chrome) hidden h-10 items-center gap-2 rounded-pill px-3 text-primary shadow-glass transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-[1.03] active:scale-[0.97] sm:inline-flex"
         >
           <PanelLeftOpen size={17} strokeWidth={1.9} className="text-key" />
           <LogoMark size={20} className="text-key" />
