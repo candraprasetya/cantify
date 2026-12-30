@@ -258,7 +258,7 @@ export function Sidebar() {
         </button>
       )}
       <nav
-        className={`liquid-glass app-intro-sidebar fixed top-3 bottom-3 left-3 z-(--z-web-chrome) flex w-[calc(var(--web-navigation-width)-16px)] flex-col overflow-hidden rounded-[28px] shadow-glass transition-[transform,opacity] duration-[420ms] ease-[cubic-bezier(0.16,1,0.3,1)] max-sm:w-[min(304px,84vw)] max-sm:pb-[env(safe-area-inset-bottom)] ${
+        className={`liquid-glass app-intro-sidebar fixed top-3 bottom-3 left-3 z-(--z-web-chrome) flex w-[calc(var(--web-navigation-width)-16px)] flex-col overflow-hidden rounded-[28px] transition-[transform,opacity] duration-[420ms] ease-[cubic-bezier(0.16,1,0.3,1)] max-sm:w-[min(304px,84vw)] max-sm:pb-[env(safe-area-inset-bottom)] ${
           sidebarCollapsed
             ? 'sm:pointer-events-none sm:-translate-x-[calc(100%+24px)] sm:opacity-0'
             : 'sm:translate-x-0 sm:opacity-100'
