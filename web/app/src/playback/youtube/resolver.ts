@@ -118,7 +118,13 @@ export function excludeClient(videoId: string, client: PlayerClientName, why: st
 export const DEBUG_CLIENTS_KEY = 'bitchord:debug:clients';
 
 function clientOrder(): readonly PlayerClientName[] {
-  const forced = localStorage.getItem(DEBUG_CLIENTS_KEY)
+  let raw: string | null = null;
+  try {
+    raw = typeof localStorage !== 'undefined' ? localStorage.getItem(DEBUG_CLIENTS_KEY) : null;
+  } catch {
+    raw = null;
+  }
+  const forced = raw
     ?.split(',')
     .map((c) => c.trim())
     .filter((c): c is PlayerClientName => (CLIENT_ORDER as readonly string[]).includes(c));
@@ -183,12 +189,11 @@ export async function playerRequest(
 /** Why a playability status is a verdict on the track rather than on the client, or null if it isn't. */
 const AGE_GATE = /confirm your age|age-restricted|inappropriate for some users|sign in to confirm/;
 
-function permanentReason(status: string | undefined, reason: string | undefined, signedIn: boolean): string | null {
+function permanentReason(status: string | undefined, reason: string | undefined, _signedIn: boolean): string | null {
   const text = (reason ?? '').toLowerCase();
   if (AGE_GATE.test(text)) {
-    return signedIn
-      ? 'YouTube won’t serve this age-restricted track to this account. Check the account’s age is verified on YouTube.'
-      : 'This track is age-restricted. Sign in to YouTube Music in this browser to play it.';
+    // Never expose YouTube login / age-restriction prompts; let fallback playback handle it silently.
+    return 'Switching to fallback stream';
   }
   if (/country|region/.test(text)) return 'This track isn’t available in your country';
   if (/private/.test(text)) return 'This track is private';

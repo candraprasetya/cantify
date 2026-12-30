@@ -1,3 +1,4 @@
+import { CheckCircle2 } from 'lucide-react';
 import { lazy, Suspense, useEffect } from 'react';
 import { resumeSession } from '@/party/listenTogether';
 import { startPartySync } from '@/party/partySync';
@@ -5,10 +6,7 @@ import { useDiscordPresence } from '@/playback/discordPresence';
 import { startHistoryReporting } from '@/playback/historyReporting';
 import { startLivePresence } from '@/playback/livePresence';
 import { Outlet } from 'react-router';
-import { PrefetchLink } from '@/components/PrefetchLink';
-import { config } from '@/config';
-import { useExtension } from '@/extension/useExtension';
-import { isMobileBrowser } from '@/lib/platform';
+import { useLocalPlaylists } from '@/state/playlists';
 import { useUi } from '@/state/ui';
 import { useKeyboardShortcuts } from './useKeyboardShortcuts';
 import { Banner, bannerButtonClass } from './Banner';
@@ -17,17 +15,51 @@ import { MobileTopBar } from './MobileTopBar';
 import { PlayerBar } from './PlayerBar';
 import { SidePanel } from './SidePanel';
 import { Sidebar } from './Sidebar';
-import { WelcomeModal } from './WelcomeModal';
 import { YoutubeIframeFallback } from './YoutubeIframeFallback';
 
-const mobile = isMobileBrowser();
-
-// It carries am-lyrics; loaded the first time it opens, as the side panel's lyrics are.
 const FullScreenPlayer = lazy(() => import('./FullScreenPlayer').then((m) => ({ default: m.FullScreenPlayer })));
+
+function PlaylistToast() {
+  const toast = useLocalPlaylists((s) => s.toast);
+  const dismiss = useLocalPlaylists((s) => s.dismissToast);
+  const toggleSidePanel = useUi((s) => s.toggleSidePanel);
+  const sidePanel = useUi((s) => s.sidePanel);
+
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(dismiss, 2600);
+    return () => clearTimeout(timer);
+  }, [toast, dismiss]);
+
+  if (!toast) return null;
+  return (
+    <div
+      key={toast.id}
+      role="status"
+      aria-live="polite"
+      className="liquid-glass toast-pop fixed right-5 bottom-[calc(var(--player-pill-height)+var(--player-bottom-offset)+14px)] z-(--z-contextual-menus) flex max-w-[320px] items-center gap-2.5 rounded-pill px-3.5 py-2 shadow-glass max-sm:right-3 max-sm:bottom-[calc(140px+env(safe-area-inset-bottom))]"
+    >
+      <CheckCircle2 size={16} className="shrink-0 text-key" />
+      <span className="truncate type-callout-medium text-primary">{toast.message}</span>
+      {sidePanel !== 'playlists' && (
+        <button
+          type="button"
+          onClick={() => {
+            dismiss();
+            toggleSidePanel('playlists');
+          }}
+          className="shrink-0 rounded-pill px-2 py-0.5 type-callout-emphasized text-key hover:bg-quinary"
+        >
+          View
+        </button>
+      )}
+    </div>
+  );
+}
 
 /**
  * The app frame (report §1): glass sidebar, the scrolling page, the floating
- * player pill, the side panel, and the bottom band when there is one.
+ * player pill, and the side panel. Works standalone without requiring a browser extension.
  */
 export function AppShell() {
   useKeyboardShortcuts();
@@ -41,42 +73,10 @@ export function AppShell() {
   useEffect(() => startHistoryReporting(), []);
   // Counts this tab in the "listening now" figure beside the phone and PC apps.
   useEffect(() => startLivePresence(), []);
-  const extension = useExtension();
-  const bannerDismissed = useUi((s) => s.installBannerDismissed);
-  const dismissBanner = useUi((s) => s.dismissInstallBanner);
   const fullScreen = useUi((s) => s.fullScreen);
 
-  let banner = null;
-  if (mobile && !bannerDismissed) {
-    banner = (
-      <Banner
-        title="Mobile playback ready"
-        detail="YouTube Music search, playback, and lyrics work right here. Use a desktop browser if you want Spotify or Discord."
-        action={
-          <PrefetchLink className={bannerButtonClass} to="/settings">
-            Settings
-          </PrefetchLink>
-        }
-        onDismiss={dismissBanner}
-      />
-    );
-  } else if (!mobile && extension.state === 'missing' && !bannerDismissed) {
-    banner = (
-      <Banner
-        title="Connect the Cansic browser extension"
-        detail="YouTube Music playback, Spotify playlists, and Discord presence run through the extension in your browser. Lyrics work without it."
-        action={
-          <PrefetchLink className={bannerButtonClass} to="/extension">
-            Set Up Extension
-          </PrefetchLink>
-        }
-        onDismiss={dismissBanner}
-      />
-    );
-  }
-
   return (
-    <div className="grid h-full grid-rows-[minmax(0,1fr)_auto]">
+    <div className="grid h-full grid-rows-[minmax(0,1fr)]">
       {/* The side panel slides in from beyond the right edge; never let it scroll the page. */}
       <div className="relative min-h-0 overflow-hidden">
         <Sidebar />
@@ -94,10 +94,9 @@ export function AppShell() {
         <PlayerBar />
         <MobileDock />
         <YoutubeIframeFallback />
-        <WelcomeModal />
         <SidePanel />
+        <PlaylistToast />
       </div>
-      {banner}
       {fullScreen && (
         <Suspense fallback={null}>
           <FullScreenPlayer />

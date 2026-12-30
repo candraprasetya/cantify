@@ -24,7 +24,7 @@ import { Select } from '@/components/Select';
 
 /** Allowed, or an Allow button that opens the extension's permission page. */
 function HostAccessValue({ access, request }: ReturnType<typeof useHostAccess>) {
-  const text = { checking: 'Checking…', unavailable: 'Needs the extension', granted: 'Allowed', needed: 'Not allowed' }[access];
+  const text = { checking: 'Checking…', unavailable: 'Optional (via extension)', granted: 'Allowed', needed: 'Not allowed' }[access];
   return (
     <span className={settingsUi.value}>
       <span>{text}</span>

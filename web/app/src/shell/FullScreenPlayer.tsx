@@ -1,4 +1,4 @@
-import { Maximize, Minimize, X } from 'lucide-react';
+import { ListMusic, Maximize, Minimize, X } from 'lucide-react';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useLocation } from 'react-router';
 import {
@@ -27,6 +27,7 @@ import { useHasVideo, useVideo } from '@/state/video';
 import { Credits, PageLink, pageLink } from './Lcd';
 import { LyricsPanel } from './LyricsPanel';
 import { MeshBackdrop } from './MeshBackdrop';
+import { PlaylistPanel } from './PlaylistPanel';
 import { albumPageFor } from './nowPlayingLinks';
 import { UpNext } from './UpNext';
 import { MixWindowHighlight, NerdStats } from './NerdStats';
@@ -97,7 +98,9 @@ function Transport() {
         <BackwardIcon size={40} />
       </button>
       <button className={`${transportButton} size-14 text-primary`} disabled={!hasTrack} aria-label={playing ? 'Pause' : 'Play'} onClick={togglePlay}>
-        {playing ? <PauseIcon size={48} /> : <PlayIcon size={48} />}
+        <span key={playing ? 'pause' : 'play'} className="transport-glyph grid place-items-center">
+          {playing ? <PauseIcon size={48} /> : <PlayIcon size={48} />}
+        </span>
       </button>
       <button className={skip} disabled={!hasTrack || !hasNext} aria-label="Next" onClick={next}>
         <ForwardIcon size={40} />
@@ -148,9 +151,9 @@ export function FullScreenPlayer() {
   const playing = usePlayer((s) => s.status === 'playing' || s.status === 'buffering');
   const setFullScreen = useUi((s) => s.setFullScreen);
   const video = useHasVideo(nowPlaying?.videoId);
-  // The right-hand column: the lyrics, Up Next, or nothing. Lyrics toggle bottom left, Up Next bottom right.
+  // The right-hand column: the lyrics, Up Next, Playlists, or nothing.
   // A music video opens on its own, without the lyrics.
-  const [panel, setPanel] = useState<'lyrics' | 'queue' | null>(() =>
+  const [panel, setPanel] = useState<'lyrics' | 'queue' | 'playlists' | null>(() =>
     nowPlaying && useVideo.getState().videoId === nowPlaying.videoId ? null : 'lyrics',
   );
   // Once the listener picks a column, a video arriving late doesn't take it away.
@@ -167,7 +170,8 @@ export function FullScreenPlayer() {
   // from which provider, is the panel's own business to say.
   const showLyrics = panel === 'lyrics';
   const showQueue = panel === 'queue';
-  const togglePanel = (p: 'lyrics' | 'queue') => {
+  const showPlaylists = panel === 'playlists';
+  const togglePanel = (p: 'lyrics' | 'queue' | 'playlists') => {
     picked.current = true;
     setPanel((on) => (on === p ? null : p));
   };
@@ -223,7 +227,7 @@ export function FullScreenPlayer() {
   const { videoId, title, artist } = nowPlaying;
   const album = track?.album ?? null;
   // With a right-hand column; on narrow windows that column fills the screen and the controls sit under it, without the artwork.
-  const column = showLyrics || showQueue;
+  const column = showLyrics || showQueue || showPlaylists;
   // A music video on its own fills the window.
   const theater = video && !column;
   // ...and hides the controls and the pointer while it plays undisturbed.
@@ -389,6 +393,14 @@ export function FullScreenPlayer() {
             <UpNext />
           </section>
         )}
+        {showPlaylists && (
+          <section
+            className="flex min-h-0 animate-fade-in flex-col self-stretch [mask-image:linear-gradient(180deg,#000_calc(100%-80px),transparent)]"
+            aria-label="Playlists"
+          >
+            <PlaylistPanel />
+          </section>
+        )}
       </div>
 
       <button
@@ -399,15 +411,23 @@ export function FullScreenPlayer() {
       >
         {showLyrics ? <LyricsActiveIcon size={18} /> : <LyricsIcon size={18} />}
       </button>
-      {/* Up Next, with the speaker beside it: the level slides in over Up Next, as it does in the pill. */}
+      {/* Playlists & Up Next, with the speaker beside them. */}
       <div
-        className={`group/actions absolute right-5 bottom-5 z-1 flex items-center [--volume-gap:36px] transition-opacity duration-300${hidden}`}
+        className={`group/actions absolute right-5 bottom-5 z-1 flex items-center gap-1 [--volume-gap:72px] transition-opacity duration-300${hidden}`}
         data-volume-open={volumeOpen || undefined}
         onPointerLeave={() => setVolumeOpen(false)}
         onBlur={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setVolumeOpen(false);
         }}
       >
+        <button
+          className={`${chromeButton} ${fadeForVolume} aria-pressed:text-primary`}
+          aria-label="Playlists"
+          aria-pressed={showPlaylists}
+          onClick={() => togglePanel('playlists')}
+        >
+          <ListMusic size={17} />
+        </button>
         <button
           className={`${chromeButton} ${fadeForVolume} aria-pressed:text-primary`}
           aria-label="Up Next"

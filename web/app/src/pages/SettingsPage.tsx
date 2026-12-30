@@ -45,9 +45,9 @@ function LinkRow({ to, icon, title, value }: { to: string; icon?: ReactNode; tit
 
 function youtubeText(auth: ReturnType<typeof useYtAuth>): string {
   if (auth.state === 'checking') return 'Checking…';
-  if (auth.state === 'unavailable') return 'Needs the extension';
+  if (auth.state === 'unavailable') return 'Standalone ready';
   const { browserSignedIn, connected, active } = auth.auth;
-  if (!browserSignedIn) return 'Not signed in';
+  if (!browserSignedIn) return 'Standalone ready';
   if (!connected) return 'Disconnected';
   return active ? active.name : 'Signed in';
 }
@@ -103,7 +103,7 @@ export default function SettingsPage() {
           <div className={settingsUi.integration}>
             <Glyph Icon={SiSpotify} color="#1ed760" />
             <span className={settingsUi.integrationName}>Spotify</span>
-            {present ? <SpotifyIntegration /> : <span className={settingsUi.value}>Needs the extension</span>}
+            {present ? <SpotifyIntegration /> : <span className={settingsUi.value}>Optional (via extension)</span>}
           </div>
           {present && discord.state === 'ready' && discord.discord.available && (
             <LinkRow to="/settings/discord" icon={<Glyph Icon={SiDiscord} color="#5865f2" />} title="Discord" value={discordText} />
@@ -134,7 +134,7 @@ export default function SettingsPage() {
           <div className={settingsUi.integration}>
             <Glyph Icon={SiApplemusic} color="#fa2d48" />
             <span className={settingsUi.integrationName}>Extension Access</span>
-            {present ? <AppleMusicIntegration /> : <span className={settingsUi.value}>Needs the extension</span>}
+            {present ? <AppleMusicIntegration /> : <span className={settingsUi.value}>Optional (via extension)</span>}
           </div>
           <AppleMusicToggles />
         </section>
@@ -237,7 +237,7 @@ export default function SettingsPage() {
           </div>
         </section>
         <p className={settingsUi.footer}>
-          Best experienced with direct audio playback (desktop extension). Pitch shift adjusts key from −6 to +6 semitones.
+          Works with direct audio or embedded playback without requiring any extension. Pitch shift adjusts key from −6 to +6 semitones.
         </p>
 
         <h2 className={settingsUi.sectionHeader}>Lyrics</h2>
@@ -251,7 +251,7 @@ export default function SettingsPage() {
           </button>
           <div className={settingsUi.integrationPlain}>
             <span className={settingsUi.integrationName}>Lyric Sources Access</span>
-            {present ? <LyricSourcesAccess /> : <span className={settingsUi.value}>Needs the extension</span>}
+            {present ? <LyricSourcesAccess /> : <span className={settingsUi.value}>Core providers active</span>}
           </div>
         </section>
 

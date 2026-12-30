@@ -1,4 +1,5 @@
-import { ListMusic, Settings } from 'lucide-react';
+import { ListMusic, Plus, Settings } from 'lucide-react';
+import { useState, type FormEvent } from 'react';
 import { MdOutlineExtension } from 'react-icons/md';
 import { PrefetchLink, PrefetchNavLink } from '@/components/PrefetchLink';
 import { LogoMark } from '@/components/icons/LogoMark';
@@ -21,6 +22,7 @@ import { useLibraryPlaylists, useSignedIn } from '@/data/music/queries';
 import { useSpotifyPlaylists } from '@/data/spotify/queries';
 import { useExtensionUpdate } from '@/extension/useExtensionUpdate';
 import { useSpotifySignedIn } from '@/extension/useSpotifyAuth';
+import { useLocalPlaylists } from '@/state/playlists';
 import { useUi } from '@/state/ui';
 import { AccountButton } from './AccountButton';
 
@@ -77,32 +79,111 @@ function NavList({ items, onNavigate }: { items: NavItem[]; onNavigate: () => vo
   );
 }
 
-/** Library and Playlists (report §1), once YouTube requests are made as the user. */
+/** Local playlists stored in browser — always available without extension or login. */
+function LocalPlaylistsNav({ onNavigate }: { onNavigate: () => void }) {
+  const playlists = useLocalPlaylists((s) => s.playlists);
+  const createPlaylist = useLocalPlaylists((s) => s.createPlaylist);
+  const [creating, setCreating] = useState(false);
+  const [name, setName] = useState('');
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    if (!name.trim()) return;
+    createPlaylist(name.trim());
+    setName('');
+    setCreating(false);
+  };
+
+  return (
+    <>
+      <div className="mt-5 flex items-center justify-between px-2.5 py-1">
+        <h2 className="type-callout-emphasized text-secondary">Playlists</h2>
+        <button
+          type="button"
+          aria-label="Create playlist"
+          title="New playlist"
+          onClick={() => setCreating((v) => !v)}
+          className="liquid-press grid size-6 place-items-center rounded-[6px] text-secondary hover:bg-quinary hover:text-primary"
+        >
+          <Plus size={14} strokeWidth={2.2} />
+        </button>
+      </div>
+      {creating && (
+        <form onSubmit={submit} className="mb-1.5 flex gap-1.5 px-1 animate-fade-in">
+          <input
+            type="text"
+            autoFocus
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Playlist name…"
+            aria-label="New playlist name"
+            className="min-w-0 flex-1 rounded-[8px] border border-divider bg-quinary px-2.5 py-1 text-[12px] text-primary focus:border-key"
+          />
+          <button
+            type="submit"
+            disabled={!name.trim()}
+            className="rounded-[8px] bg-key-bg px-2.5 py-1 text-[11px] font-medium text-white disabled:opacity-40"
+          >
+            Add
+          </button>
+        </form>
+      )}
+      <ul className={list}>
+        <li>
+          <PrefetchNavLink to="/playlists" className={item} onClick={onNavigate}>
+            <AllPlaylistsIcon size={24} className={icon} />
+            <span className={navLabel}>All Playlists</span>
+            {playlists.length > 0 && (
+              <span className="ml-auto text-[11px] text-tertiary tabular-nums">{playlists.length}</span>
+            )}
+          </PrefetchNavLink>
+        </li>
+        {playlists.map((pl) => (
+          <li key={pl.id}>
+            <PrefetchNavLink to={`/playlist/local/${encodeURIComponent(pl.id)}`} className={item} onClick={onNavigate}>
+              <span className={icon}>
+                <ListMusic size={17} strokeWidth={1.8} />
+              </span>
+              <span className={navLabel}>{pl.title}</span>
+              <span className="ml-auto text-[11px] text-tertiary tabular-nums">{pl.tracks.length}</span>
+            </PrefetchNavLink>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+/** Library and YouTube Playlists (report §1), once YouTube requests are made as the user. */
 function LibraryNav({ onNavigate }: { onNavigate: () => void }) {
   const playlists = useLibraryPlaylists();
   return (
     <>
       <h2 className={sectionHeader}>Library</h2>
       <NavList items={LIBRARY} onNavigate={onNavigate} />
-      <h2 className={sectionHeader}>Playlists</h2>
-      <ul className={list}>
-        <li>
-          <PrefetchNavLink to="/library/playlists" className={item} onClick={onNavigate}>
-            <AllPlaylistsIcon size={24} className={icon} />
-            <span className={navLabel}>{LIBRARY_SECTIONS.playlists.title}</span>
-          </PrefetchNavLink>
-        </li>
-        {playlists.data?.map((playlist) => (
-          <li key={playlist.id}>
-            <PrefetchNavLink to={hrefFor(playlist) ?? '/library/playlists'} className={item} onClick={onNavigate}>
-              <span className={icon}>
-                <ListMusic size={17} strokeWidth={1.8} />
-              </span>
-              <span className={navLabel}>{playlist.title}</span>
-            </PrefetchNavLink>
-          </li>
-        ))}
-      </ul>
+      {playlists.data && playlists.data.length > 0 && (
+        <>
+          <h2 className={sectionHeader}>YouTube Playlists</h2>
+          <ul className={list}>
+            <li>
+              <PrefetchNavLink to="/library/playlists" className={item} onClick={onNavigate}>
+                <AllPlaylistsIcon size={24} className={icon} />
+                <span className={navLabel}>{LIBRARY_SECTIONS.playlists.title}</span>
+              </PrefetchNavLink>
+            </li>
+            {playlists.data.map((playlist) => (
+              <li key={playlist.id}>
+                <PrefetchNavLink to={hrefFor(playlist) ?? '/library/playlists'} className={item} onClick={onNavigate}>
+                  <span className={icon}>
+                    <ListMusic size={17} strokeWidth={1.8} />
+                  </span>
+                  <span className={navLabel}>{playlist.title}</span>
+                </PrefetchNavLink>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
     </>
   );
 }
@@ -160,6 +241,7 @@ export function Sidebar() {
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-3 [scrollbar-width:none]">
           <NavList items={PRIMARY} onNavigate={close} />
+          <LocalPlaylistsNav onNavigate={close} />
           {signedIn && <LibraryNav onNavigate={close} />}
           {spotifySignedIn && <SpotifyNav onNavigate={close} />}
         </div>

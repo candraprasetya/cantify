@@ -1,20 +1,31 @@
 import { Video, VideoOff, X } from 'lucide-react';
-import { useState } from 'react';
-import { getBridge } from '@/extension/bridge';
+import { useEffect, useRef, useState } from 'react';
+import { iframePlayer } from '@/playback/iframePlayer';
 import { usePlayer } from '@/state/player';
 
 /**
- * Fallback YouTube IFrame Player for mobile / extensionless browsers.
- * Hidden visually by default (1x1 opacity-0, not display:none) so it feels
- * like a pure music player while keeping audio alive, with an optional toggle.
+ * Controlled YouTube IFrame Player host used automatically when direct audio
+ * streaming isn't available (mobile, extensionless browsers, or restricted streams).
+ * Hidden visually by default (1x1 opacity-0) so the player feels like a pure
+ * music player while Play/Pause, Scrubber, and Lyrics Auto-Sync stay live.
  */
 export function YoutubeIframeFallback() {
   const nowPlaying = usePlayer((s) => s.nowPlaying);
-  const status = usePlayer((s) => s.status);
+  const playbackMode = usePlayer((s) => s.playbackMode);
   const [showVideo, setShowVideo] = useState(false);
-  const bridge = getBridge();
+  const hostRef = useRef<HTMLDivElement>(null);
+  const active = playbackMode === 'iframe' && !!nowPlaying?.videoId;
 
-  if (bridge || status !== 'error' || !nowPlaying?.videoId) return null;
+  useEffect(() => {
+    if (!active) {
+      setShowVideo(false);
+      iframePlayer.destroy();
+      return;
+    }
+    void iframePlayer.attachHost(hostRef.current);
+  }, [active]);
+
+  if (!active || !nowPlaying) return null;
 
   return (
     <div
@@ -38,8 +49,12 @@ export function YoutubeIframeFallback() {
             </button>
             <button
               type="button"
-              onClick={() => usePlayer.setState({ status: 'idle', error: null, nowPlaying: null })}
-              aria-label="Close embed player"
+              onClick={() => {
+                iframePlayer.stop();
+                usePlayer.setState({ status: 'paused' });
+                setShowVideo(false);
+              }}
+              aria-label="Minimize embed player"
               className="liquid-press grid size-7 place-items-center rounded-full text-secondary hover:bg-quinary hover:text-primary"
             >
               <X size={15} />
@@ -65,14 +80,7 @@ export function YoutubeIframeFallback() {
             : 'pointer-events-none fixed bottom-0 left-0 size-px overflow-hidden opacity-0'
         }
       >
-        <iframe
-          key={nowPlaying.videoId}
-          src={`https://www.youtube.com/embed/${encodeURIComponent(nowPlaying.videoId)}?autoplay=1&playsinline=1&rel=0`}
-          title={nowPlaying.title}
-          allow="autoplay; encrypted-media; picture-in-picture"
-          allowFullScreen
-          className="size-full border-0"
-        />
+        <div ref={hostRef} className="size-full" />
       </div>
     </div>
   );

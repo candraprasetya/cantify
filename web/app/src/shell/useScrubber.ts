@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { getAudio, getMixBeat, getPlayhead, usePlayer } from '@/state/player';
+import { getAudio, getDuration, getMixBeat, getPlayhead, onPlayheadSeek, usePlayer } from '@/state/player';
 
 export function clock(seconds: number): string {
   if (!Number.isFinite(seconds) || seconds < 0) return '0:00';
@@ -9,20 +9,13 @@ export function clock(seconds: number): string {
 
 // ---- The Automix pulse (the phone's MixPulse, ThinSlider.kt) -------------------------------
 
-/** How long the fill takes to glide out to full width, and back, around a blend. */
 const COVER_SEC = 0.7;
-/** How long the beat pulse takes to swell in as a blend starts and settle as it ends. */
 const PULSE_FADE_SEC = 0.9;
-/** Opacity between beats, as a share of the fill's own: low enough to read, never gone. */
 const PULSE_REST = 0.1;
-/** Share of the remaining phase error corrected each frame; small enough to be invisible. */
 const PHASE_PULL = 0.06;
-/** Breathing period when the mix's tempo isn't known. */
 const BREATH_SEC = 1.8;
 
-/** The FastOutSlowIn-like ease the phone's tweens use, over a linear 0..1. */
 const ease = (x: number) => x * x * (3 - 2 * x);
-/** A breath on each beat: a raised cosine squared, peaking on the beat. */
 const beatShape = (phase: number) => {
   const c = 0.5 + 0.5 * Math.cos(2 * Math.PI * phase);
   return c * c;
@@ -36,12 +29,6 @@ interface Pulse {
   last: number;
 }
 
-/**
- * One frame of the pulse: the fill claims the whole bar while a blend runs
- * (through the outgoing song and the incoming one) and its brightness
- * breathes on the blend's beat. The phase runs free at the beat and only
- * leans toward the mix's clock, so the clock's wobble never shows as a lurch.
- */
 function stepPulse(p: Pulse, now: number, beat: { phase: number | null } | null, paused: boolean) {
   const dt = Math.min(0.1, Math.max(0, (now - p.last) / 1000));
   p.last = now;
@@ -72,33 +59,39 @@ export function useScrubber() {
   const bar = useRef<HTMLDivElement>(null);
   const elapsed = useRef<HTMLSpanElement>(null);
   const remaining = useRef<HTMLSpanElement>(null);
-  /** "Mixing", in the times' place while an Automix blend runs (the phone's MixingLabel). */
   const mixLabel = useRef<HTMLSpanElement>(null);
   const pulse = useRef<Pulse>({ cover: 0, depth: 0, phase: 0, locked: false, last: performance.now() });
   const status = usePlayer((s) => s.status);
   const deck = usePlayer((s) => s.deck);
+  const playbackMode = usePlayer((s) => s.playbackMode);
   const mixing = usePlayer((s) => s.mixing);
   const seek = usePlayer((s) => s.seek);
   const [dragging, setDragging] = useState<number | null>(null);
 
   useEffect(() => {
-    const audio = getAudio();
     const element = bar.current;
-    if (!audio || !element) return;
+    if (!element) return;
+    const headNow = getPlayhead();
+    if (!headNow) {
+      element.style.setProperty('--progress', '0');
+      if (elapsed.current) elapsed.current.textContent = clock(0);
+      if (remaining.current) remaining.current.textContent = `-${clock(0)}`;
+      return;
+    }
+
     let frame = 0;
     const draw = () => {
-      const duration = audio.duration;
-      // during a loop mix the element is paused under the decks: the mix's own playhead
+      const duration = getDuration();
       const head = getPlayhead();
-      const paused = head?.paused ?? audio.paused;
-      const time = dragging !== null && Number.isFinite(duration) ? dragging * duration : (head?.sec ?? audio.currentTime);
+      const paused = head?.paused ?? true;
+      const time = dragging !== null && Number.isFinite(duration) ? dragging * duration : (head?.sec ?? 0);
       const base = Math.min(1, Math.max(0, duration > 0 ? time / duration : 0));
       const beat = dragging === null ? getMixBeat() : null;
       const mix = stepPulse(pulse.current, performance.now(), beat, paused);
       element.style.setProperty('--progress', String(base + (1 - base) * mix.cover));
       element.style.opacity = mix.active ? String(mix.alpha) : '';
       if (elapsed.current) elapsed.current.textContent = clock(time);
-      if (remaining.current) remaining.current.textContent = `-${clock((duration || 0) - time)}`;
+      if (remaining.current) remaining.current.textContent = `-${clock(Math.max(0, (duration || 0) - time))}`;
       for (const span of [elapsed.current, remaining.current]) {
         if (span) span.style.opacity = mix.active ? String(1 - mix.cover) : '';
       }
@@ -106,13 +99,16 @@ export function useScrubber() {
       if (!paused || dragging !== null || mix.active || beat) frame = requestAnimationFrame(draw);
     };
     draw();
+    const audio = getAudio();
     const onSeeked = () => draw();
-    audio.addEventListener('seeked', onSeeked);
+    audio?.addEventListener('seeked', onSeeked);
+    const unsubSeek = onPlayheadSeek(onSeeked);
     return () => {
       cancelAnimationFrame(frame);
-      audio.removeEventListener('seeked', onSeeked);
+      audio?.removeEventListener('seeked', onSeeked);
+      unsubSeek();
     };
-  }, [status, deck, dragging, mixing]);
+  }, [status, deck, playbackMode, dragging, mixing]);
 
   const fractionAt = (event: React.PointerEvent<HTMLElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
@@ -121,7 +117,7 @@ export function useScrubber() {
 
   const handlers = {
     onPointerDown: (e: React.PointerEvent<HTMLElement>) => {
-      if (!getAudio()) return;
+      if (!getPlayhead()) return;
       e.currentTarget.setPointerCapture(e.pointerId);
       setDragging(fractionAt(e));
     },
@@ -130,8 +126,8 @@ export function useScrubber() {
     },
     onPointerUp: (e: React.PointerEvent<HTMLElement>) => {
       if (dragging === null) return;
-      const audio = getAudio();
-      if (audio && Number.isFinite(audio.duration)) seek(fractionAt(e) * audio.duration);
+      const dur = getDuration();
+      if (Number.isFinite(dur) && dur > 0) seek(fractionAt(e) * dur);
       setDragging(null);
     },
     onPointerCancel: () => setDragging(null),

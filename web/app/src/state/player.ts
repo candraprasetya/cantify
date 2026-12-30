@@ -21,8 +21,11 @@ import {
   type QueueSource,
 } from '@/playback/queue/timeline';
 import { trackLog } from '@/playback/trackLog';
+import { iframePlayer } from '@/playback/iframePlayer';
 import type { LoadedTrack, StreamStats, YouTubeEngine } from '@/playback/youtube/engine';
 import type { AutomixGraph, AutoDJSnapshot } from '@/playback/automix';
+
+export type PlaybackMode = 'audio' | 'iframe';
 
 export interface NowPlaying {
   videoId: string;
@@ -67,6 +70,8 @@ interface PlayerState extends Settings {
   nowPlaying: NowPlaying | null;
   status: PlayerStatus;
   error: string | null;
+  /** Which backend currently drives the active track ('audio' MSE/direct or 'iframe' embed fallback). */
+  playbackMode: PlaybackMode;
   /** Bumped whenever the audio element in front changes (crossfade swaps them). */
   deck: number;
   /** AutoMix's loop, while it runs: what it plans and when. */
@@ -155,18 +160,40 @@ export function getAudio(): HTMLAudioElement | null {
 
 /**
  * Where the song in front is, in seconds, and whether it's moving. Its
- * element, except while a loop mix plays it from a deck: then the mix's own
- * beat clock, which loops and follows the tempo ramp (the element is paused
- * underneath). The lyrics and the seek bars read this.
+ * element, except while a loop mix plays it from a deck or when the
+ * YouTube IFrame fallback drives playback.
  */
-export function getPlayhead(): { sec: number; paused: boolean } | null {
+export function getPlayhead(): { sec: number; paused: boolean; duration?: number } | null {
+  const { mixing, nowPlaying, playbackMode } = usePlayer.getState();
+  if (playbackMode === 'iframe') {
+    return iframePlayer.getPlayhead();
+  }
   const audio = getAudio();
-  const { mixing, nowPlaying } = usePlayer.getState();
   if (mixing && graph && nowPlaying) {
     const sec = graph.dj.mixPlayhead(nowPlaying.videoId);
     if (sec !== null) return { sec, paused: false };
   }
-  return audio ? { sec: audio.currentTime, paused: audio.paused } : null;
+  return audio ? { sec: audio.currentTime, paused: audio.paused, duration: audio.duration } : null;
+}
+
+export function getDuration(): number {
+  const { nowPlaying, playbackMode } = usePlayer.getState();
+  if (playbackMode === 'iframe') {
+    const d = iframePlayer.getPlayhead().duration;
+    return Number.isFinite(d) && d > 0 ? d : nowPlaying?.durationSec ?? 0;
+  }
+  const audio = getAudio();
+  if (audio && Number.isFinite(audio.duration) && audio.duration > 0) return audio.duration;
+  return nowPlaying?.durationSec ?? 0;
+}
+
+const seekListeners = new Set<() => void>();
+export function onPlayheadSeek(listener: () => void): () => void {
+  seekListeners.add(listener);
+  return () => seekListeners.delete(listener);
+}
+function emitPlayheadSeek() {
+  seekListeners.forEach((l) => l());
 }
 
 /** The running Automix blend's beat (phase 0 on the beat), for the seek bar's pulse; null between blends. */
@@ -189,8 +216,13 @@ function getDecks(): Promise<Deck[]> {
       const deck: Deck = { engine, audio, gain: 1 };
       engine.onFatal = (videoId, message) => {
         if (decks?.[active] !== deck) return;
-        trackLog.e(`stopped: ${message}`, videoId);
-        usePlayer.setState({ status: 'error', error: message });
+        trackLog.w(`direct audio stopped (${message}); switching to embedded playback`, videoId);
+        const { queue, index } = usePlayer.getState();
+        if (queue[index]?.track.videoId === videoId) {
+          void activateIframeFallback(videoId, { startSec: deck.audio.currentTime, autoplay: true, auto: false });
+        } else {
+          usePlayer.setState({ status: 'error', error: message });
+        }
       };
       engine.onRecovered = (track) => {
         if (decks?.[active] !== deck) return;
@@ -214,6 +246,7 @@ function getDecks(): Promise<Deck[]> {
 function applyVolumes() {
   const { volume, muted } = usePlayer.getState();
   const level = muted ? 0 : Math.min(1, Math.max(0, volume));
+  iframePlayer.applyVolume(volume, muted);
   if (graph) {
     // Routed through Web Audio: the elements stay at 1 and the graph carries volume and the fade.
     const now = graph.ctx.currentTime;
@@ -424,6 +457,7 @@ export const usePlayer = create<PlayerState>()((set, get) => ({
   nowPlaying: null,
   status: 'idle',
   error: null,
+  playbackMode: 'audio',
   deck: 0,
   automixState: null,
   mixing: false,
@@ -520,8 +554,8 @@ export const usePlayer = create<PlayerState>()((set, get) => ({
 
   previous() {
     const { index, queue, repeat } = get();
-    const audio = getAudio();
-    if (audio && audio.currentTime > BACK_RESTARTS_AFTER_SEC) return get().seek(0);
+    const sec = getPlayhead()?.sec ?? 0;
+    if (sec > BACK_RESTARTS_AFTER_SEC) return get().seek(0);
     if (index > 0) void startAt(index - 1);
     else if (repeat === 'all' && queue.length > 1) void startAt(queue.length - 1);
     else return get().seek(0);
@@ -531,9 +565,19 @@ export const usePlayer = create<PlayerState>()((set, get) => ({
   togglePlay() {
     // A loop mix holds both elements paused: settle it onto a playing song first.
     if (graph?.dj.loopMixing) cancelCrossfade();
-    const audio = getAudio();
-    const { nowPlaying, status, index } = get();
+    const { nowPlaying, status, index, playbackMode } = get();
     if (!nowPlaying) return;
+
+    if (playbackMode === 'iframe') {
+      const currentlyPlaying = status === 'playing' || status === 'buffering';
+      if (partyHooks?.onLockedTransport(!currentlyPlaying)) return;
+      if (currentlyPlaying) iframePlayer.pause();
+      else iframePlayer.play();
+      intent();
+      return;
+    }
+
+    const audio = getAudio();
     const resuming = !audio || audio.paused || status === 'error';
     // A routed graph left suspended (no gesture when it was built) would play silence.
     if (resuming) void graph?.ctx.resume();
@@ -543,8 +587,15 @@ export const usePlayer = create<PlayerState>()((set, get) => ({
       // A stopped or failed track starts again from where it was.
       void startAt(index, { startSec: audio?.currentTime ?? 0 });
     } else if (audio.paused) {
+      // Wait for an in-flight load unless the element already has a source ready.
+      if (status === 'loading' && audio.readyState === 0) return;
       // In a party, a resume waits for the instant the server schedules for everyone.
-      if (!partyHooks?.shouldDeferPlay()) void audio.play().catch((e: unknown) => trackLog.w(`play() refused: ${String(e)}`));
+      if (!partyHooks?.shouldDeferPlay()) {
+        void audio.play().then(
+          () => usePlayer.setState({ status: 'playing' }),
+          (e: unknown) => trackLog.w(`play() refused: ${String(e)}`),
+        );
+      }
     } else {
       cancelCrossfade();
       audio.pause();
@@ -553,11 +604,19 @@ export const usePlayer = create<PlayerState>()((set, get) => ({
   },
 
   seek(seconds) {
+    const { playbackMode } = get();
+    cancelCrossfade();
+    if (playbackMode === 'iframe') {
+      iframePlayer.seekTo(seconds);
+      emitPlayheadSeek();
+      intent();
+      return;
+    }
     const audio = getAudio();
     if (!audio) return;
-    cancelCrossfade();
     audio.currentTime = Math.max(0, Math.min(seconds, audio.duration || seconds));
     updatePositionState();
+    emitPlayheadSeek();
     intent();
   },
 
@@ -666,6 +725,64 @@ function insertUser(tracks: Track[], source: QueueSource | null, isNext: boolean
 
 // ---- Loading and moving through the queue -------------------------------------------
 
+let iframeAutoAdvance = false;
+let iframeWired = false;
+
+function ensureIframeCallbacks() {
+  if (iframeWired) return;
+  iframeWired = true;
+  iframePlayer.setCallbacks({
+    onStatus(s) {
+      const state = usePlayer.getState();
+      if (state.playbackMode !== 'iframe') return;
+      if (s === 'ended') {
+        endedListeners.forEach((listener) => listener());
+        void advance(true).then(intent);
+        return;
+      }
+      if (s === 'error') {
+        usePlayer.setState({ status: 'error', error: 'Track unavailable for playback' });
+        if (iframeAutoAdvance && planNext(true)) {
+          const token = loadToken;
+          setTimeout(() => {
+            if (token === loadToken) void advance(true);
+          }, 1500);
+        }
+        return;
+      }
+      usePlayer.setState({ status: s, error: null });
+      if ('mediaSession' in navigator && (s === 'playing' || s === 'paused')) {
+        navigator.mediaSession.playbackState = s;
+      }
+    },
+    onDuration(durationSec) {
+      usePlayer.setState((s) =>
+        s.nowPlaying && (!s.nowPlaying.durationSec || Math.abs(s.nowPlaying.durationSec - durationSec) > 1)
+          ? { nowPlaying: { ...s.nowPlaying, durationSec } }
+          : s,
+      );
+    },
+    onSeeked() {
+      emitPlayheadSeek();
+    },
+  });
+}
+
+async function activateIframeFallback(
+  videoId: string,
+  { startSec = 0, autoplay = true, auto = false }: { startSec?: number; autoplay?: boolean; auto?: boolean },
+): Promise<void> {
+  ensureIframeCallbacks();
+  iframeAutoAdvance = auto;
+  if (decks) {
+    await Promise.all(decks.map((d) => d.engine.stop().catch(() => {})));
+  }
+  const { volume, muted } = usePlayer.getState();
+  usePlayer.setState({ playbackMode: 'iframe', status: autoplay ? 'loading' : 'paused', error: null });
+  await iframePlayer.load(videoId, { startSec, autoplay, volume, muted });
+  afterTrackStarted();
+}
+
 /** Loads queue[at] into the deck in front and plays it. `auto` marks a move the player made on its own. */
 async function startAt(at: number, { startSec = 0, auto = false, autoplay = true } = {}): Promise<void> {
   const state = usePlayer.getState();
@@ -673,8 +790,9 @@ async function startAt(at: number, { startSec = 0, auto = false, autoplay = true
   if (!entry) return;
   cancelCrossfade();
   const token = ++loadToken;
+  iframePlayer.stop();
 
-  usePlayer.setState({ index: at, nowPlaying: hintOf(entry.track), status: 'loading', error: null });
+  usePlayer.setState({ index: at, nowPlaying: hintOf(entry.track), playbackMode: 'audio', status: 'loading', error: null });
   updateMediaSession(usePlayer.getState().nowPlaying);
   try {
     const all = await getDecks();
@@ -685,13 +803,19 @@ async function startAt(at: number, { startSec = 0, auto = false, autoplay = true
     const track = await deck.engine.load(entry.track.videoId, { startSec, autoplay });
     if (token !== loadToken) return;
     applyTrack(track, entry.track);
-    if (!autoplay) usePlayer.setState({ status: 'paused' });
+    if (!autoplay || deck.audio.paused) usePlayer.setState({ status: 'paused' });
     afterTrackStarted();
     syncAutomix();
     void import('@/playback/karaoke').then((m) => m.applyKaraokeToAudio(m.useKaraoke.getState().enabled, m.useKaraoke.getState().semitones));
   } catch (error) {
     if (token !== loadToken || (error instanceof Error && error.name === 'SupersededError')) return;
     const message = error instanceof Error ? error.message : String(error);
+    const isAgeGated = error instanceof Error && 'ageGated' in error && Boolean((error as { ageGated?: boolean }).ageGated);
+    if (!extensionReady() || isAgeGated) {
+      trackLog.i(`switching to embedded playback (${message})`, entry.track.videoId);
+      await activateIframeFallback(entry.track.videoId, { startSec, autoplay, auto });
+      return;
+    }
     usePlayer.setState({ status: 'error', error: message });
     // A track the player reached on its own that can't play is skipped, as on the phone.
     if (auto && planNext(true)) {

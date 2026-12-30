@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-export type SidePanel = 'up-next' | 'lyrics' | null;
+export type SidePanel = 'up-next' | 'lyrics' | 'playlists' | null;
 export type ThemePreference = 'system' | 'light' | 'dark';
 
 const THEME_KEY = 'cansic:theme';

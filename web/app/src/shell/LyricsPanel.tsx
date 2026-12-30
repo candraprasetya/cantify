@@ -11,7 +11,7 @@ import type { SourceState } from '@/lyrics/repository';
 import { enabledSources } from '@/lyrics/settings';
 import { sourceById, type LyricsSourceId } from '@/lyrics/sources';
 import { useLyrics, useLyricsUi } from '@/lyrics/useLyrics';
-import { getAudio, getPlayhead, usePlayer } from '@/state/player';
+import { getAudio, getPlayhead, onPlayheadSeek, usePlayer } from '@/state/player';
 import { LyricsSettings } from './LyricsSettings';
 
 type AmLyricsElement = HTMLElement & {
@@ -98,7 +98,10 @@ function LyricsView({ ttml, full }: { ttml: string; full: boolean }) {
   const element = useRef<AmLyricsElement | null>(null);
   const deck = usePlayer((s) => s.deck);
   const mixing = usePlayer((s) => s.mixing);
+  const playbackMode = usePlayer((s) => s.playbackMode);
+  const status = usePlayer((s) => s.status);
   const videoId = usePlayer((s) => s.nowPlaying?.videoId);
+  const ready = status !== 'idle' && status !== 'loading';
 
   // Created by hand, with its TTML set before it's attached: am-lyrics starts
   // loading the moment it connects, and through React the properties arrive
@@ -122,6 +125,8 @@ function LyricsView({ ttml, full }: { ttml: string; full: boolean }) {
     element.current = el;
     const unmounted = new AbortController();
     void Promise.resolve(el.updateComplete).then(() => {
+      const cur = getPlayhead();
+      if (cur) el.currentTime = Math.trunc(cur.sec * 1000);
       const root = el.shadowRoot;
       if (!root) return;
       const sheet = new CSSStyleSheet();
@@ -149,18 +154,25 @@ function LyricsView({ ttml, full }: { ttml: string; full: boolean }) {
   }, []);
 
   useEffect(() => {
-    if (element.current && element.current.ttml !== ttml) element.current.ttml = ttml;
+    if (element.current && element.current.ttml !== ttml) {
+      element.current.ttml = ttml;
+      const cur = getPlayhead();
+      if (cur) element.current.currentTime = Math.trunc(cur.sec * 1000);
+    }
   }, [ttml]);
 
   useEffect(() => {
-    const audio = getAudio();
     const el = element.current;
-    if (!audio || !el) return;
+    if (!el) return;
+    const head = getPlayhead();
+    if (!head) return;
+    const audio = playbackMode === 'audio' ? getAudio() : null;
+
     if (mixing) {
       // A loop mix plays the song from a deck while its element sits paused:
       // follow the mix's playhead, which loops and moves at the ramped tempo.
       // A loop's wrap (or the handover) is a jump on purpose, not drift to steer out.
-      const start = getPlayhead()?.sec ?? audio.currentTime;
+      const start = head.sec;
       const clock = new LyricClock(start * 1000);
       let discontinuity = 0;
       let last = start;
@@ -176,44 +188,78 @@ function LyricsView({ ttml, full }: { ttml: string; full: boolean }) {
       frame = requestAnimationFrame(tick);
       return () => cancelAnimationFrame(frame);
     }
-    const clock = new LyricClock(audio.currentTime * 1000);
+
+    const clock = new LyricClock(head.sec * 1000);
     let discontinuity = 0;
     let frame = 0;
+    let running = false;
+
     const tick = () => {
+      const cur = getPlayhead();
+      if (!cur || cur.paused) {
+        running = false;
+        const ms = (cur?.sec ?? 0) * 1000;
+        clock.hold(ms, performance.now());
+        el.currentTime = ms;
+        return;
+      }
       const now = performance.now();
       // The reading and its stamp are taken together.
-      el.currentTime = clock.frame(now, Math.trunc(audio.currentTime * 1000), now, discontinuity);
+      el.currentTime = clock.frame(now, Math.trunc(cur.sec * 1000), now, discontinuity);
       frame = requestAnimationFrame(tick);
     };
+
     const hold = () => {
+      running = false;
       cancelAnimationFrame(frame);
-      const ms = audio.currentTime * 1000;
+      const ms = (getPlayhead()?.sec ?? 0) * 1000;
       clock.hold(ms, performance.now());
       el.currentTime = ms;
     };
+
     const resume = () => {
+      if (running) return;
+      running = true;
       cancelAnimationFrame(frame);
       clock.restart();
       frame = requestAnimationFrame(tick);
     };
+
     const onSeeking = () => {
       discontinuity++;
-      if (audio.paused) hold();
+      const cur = getPlayhead();
+      if (!cur || cur.paused) hold();
+      else {
+        const ms = cur.sec * 1000;
+        el.currentTime = clock.frame(performance.now(), Math.trunc(ms), performance.now(), discontinuity);
+      }
     };
-    audio.addEventListener('seeking', onSeeking);
-    audio.addEventListener('seeked', onSeeking);
-    audio.addEventListener('pause', hold);
-    audio.addEventListener('play', resume);
-    if (audio.paused) hold();
+
+    audio?.addEventListener('seeking', onSeeking);
+    audio?.addEventListener('seeked', onSeeking);
+    audio?.addEventListener('pause', hold);
+    audio?.addEventListener('play', resume);
+    const unsubSeek = onPlayheadSeek(onSeeking);
+    const unsubPlayer = usePlayer.subscribe((state, prev) => {
+      if (state.status === prev.status) return;
+      if (state.status === 'playing' || state.status === 'buffering') resume();
+      else if (state.status === 'paused' || state.status === 'idle' || state.status === 'error') hold();
+    });
+
+    if (head.paused) hold();
     else resume();
+
     return () => {
+      running = false;
       cancelAnimationFrame(frame);
-      audio.removeEventListener('seeking', onSeeking);
-      audio.removeEventListener('seeked', onSeeking);
-      audio.removeEventListener('pause', hold);
-      audio.removeEventListener('play', resume);
+      audio?.removeEventListener('seeking', onSeeking);
+      audio?.removeEventListener('seeked', onSeeking);
+      audio?.removeEventListener('pause', hold);
+      audio?.removeEventListener('play', resume);
+      unsubSeek();
+      unsubPlayer();
     };
-  }, [deck, videoId, ttml, mixing]);
+  }, [deck, videoId, ttml, mixing, playbackMode, ready]);
 
   // am-lyrics renders and scrolls itself; it only needs the space. Full screen fades it out at the top and bottom.
   return (

@@ -1,15 +1,15 @@
-import { Home, Library, Pause, Play, Search, Settings, SkipForward } from 'lucide-react';
+import { Home, ListMusic, Pause, Play, Search, Settings, SkipForward } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { PrefetchNavLink } from '@/components/PrefetchLink';
 import { LogoMark } from '@/components/icons/LogoMark';
 import { sizedArtwork } from '@/lib/artwork';
-import { getAudio, getPlayhead, usePlayer } from '@/state/player';
+import { getDuration, getPlayhead, usePlayer } from '@/state/player';
 import { useUi } from '@/state/ui';
 
 const TABS = [
   { to: '/home', label: 'Home', Icon: Home },
   { to: '/search', label: 'Search', Icon: Search },
-  { to: '/library/recent', label: 'Library', Icon: Library },
+  { to: '/playlists', label: 'Playlists', Icon: ListMusic },
   { to: '/settings', label: 'Settings', Icon: Settings },
 ] as const;
 
@@ -34,7 +34,7 @@ export function MobileDock() {
     }
     const update = () => {
       const sec = getPlayhead()?.sec ?? 0;
-      const dur = getAudio()?.duration ?? 0;
+      const dur = getDuration();
       setProgress(Number.isFinite(dur) && dur > 0 ? Math.min(100, Math.max(0, (sec / dur) * 100)) : 0);
     };
     update();
@@ -84,7 +84,9 @@ export function MobileDock() {
               aria-label={playing ? 'Pause' : 'Play'}
               className="liquid-press grid size-11 place-items-center rounded-full text-primary hover:bg-quinary"
             >
-              {playing ? <Pause size={20} fill="currentColor" /> : <Play size={20} fill="currentColor" />}
+              <span key={playing ? 'pause' : 'play'} className="transport-glyph grid place-items-center">
+                {playing ? <Pause size={20} fill="currentColor" /> : <Play size={20} fill="currentColor" />}
+              </span>
             </button>
             <button
               type="button"

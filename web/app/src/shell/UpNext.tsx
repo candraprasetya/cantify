@@ -1,61 +1,73 @@
 import { party, useParty } from '@/party/listenTogether';
-import { Infinity as InfinityIcon, MoreHorizontal, X } from 'lucide-react';
+import { GripVertical, Infinity as InfinityIcon, MoreHorizontal, X } from 'lucide-react';
 import { useCallback, useState } from 'react';
 import { Menu, MenuHeader, MenuItem, MenuSeparator } from '@/components/Menu';
 import { Artwork } from '@/components/music/Artwork';
 import { formatDuration } from '@/components/music/links';
+import { useDragReorder } from '@/components/useDragReorder';
 import { autoplaySectionStart, upcomingUserQueueIndices, type QueueEntry } from '@/playback/queue/timeline';
 import { CROSSFADE_CHOICES, usePlayer } from '@/state/player';
 
-// The panel's square buttons: AutoPlay (the key colour when on) and the options menu.
 const square = 'grid size-7 place-items-center rounded-[6px] text-secondary hover:bg-quinary aria-pressed:text-key';
 const list = 'flex flex-col';
 
-/** A row: 55px, [art] 40px [title] 1fr [right] 40px, gap 12px, radius 6px; a key-colour line where a drag would drop. */
+/** A row: 55px, [grip] [art] 40px [title] 1fr [right] 40px; smooth sibling displacement while dragging. */
 function Row({
   entry,
   at,
-  onDragStart,
-  onDropAt,
-  dragging,
+  canMoveUp,
+  canMoveDown,
+  isDragged,
+  isDropTarget,
+  registerRow,
+  startDrag,
+  style,
 }: {
   entry: QueueEntry;
   at: number;
-  onDragStart: (at: number) => void;
-  onDropAt: (at: number) => void;
-  dragging: boolean;
+  canMoveUp: boolean;
+  canMoveDown: boolean;
+  isDragged: boolean;
+  isDropTarget: boolean;
+  registerRow: (node: HTMLElement | null) => void;
+  startDrag: (e: React.PointerEvent<HTMLElement>) => void;
+  style: React.CSSProperties;
 }) {
-  const { jumpTo, removeAt, playNext } = usePlayer.getState();
+  const { jumpTo, removeAt, playNext, move } = usePlayer.getState();
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
-  const [over, setOver] = useState(false);
   const close = useCallback(() => setAnchor(null), []);
   const { track } = entry;
 
   return (
     <li
-      className="group/row relative grid h-[55px] grid-cols-[40px_minmax(0,1fr)_40px] items-center gap-x-3 rounded-row px-2.5 hover:bg-quinary data-dragging:opacity-40 data-over:before:absolute data-over:before:inset-x-2.5 data-over:before:-top-px data-over:before:border-t-2 data-over:before:border-t-key"
-      data-over={over || undefined}
-      data-dragging={dragging || undefined}
-      draggable
-      onDragStart={(e) => {
-        e.dataTransfer.effectAllowed = 'move';
-        onDragStart(at);
-      }}
-      onDragOver={(e) => {
-        e.preventDefault();
-        setOver(true);
-      }}
-      onDragLeave={() => setOver(false)}
-      onDrop={(e) => {
-        e.preventDefault();
-        setOver(false);
-        onDropAt(at);
-      }}
+      ref={registerRow}
+      style={style}
+      data-dragging={isDragged || undefined}
+      data-drop-target={isDropTarget || undefined}
+      className="group/row relative grid h-[55px] grid-cols-[18px_40px_minmax(0,1fr)_40px] items-center gap-x-2.5 rounded-row px-2 transition-colors hover:bg-quinary data-dragging:bg-thick-material data-dragging:shadow-[0_12px_32px_rgba(0,0,0,0.28),0_0_0_1px_var(--keyColor)] data-drop-target:ring-1 data-drop-target:ring-key/40"
       onDoubleClick={() => jumpTo(at)}
     >
+      <button
+        type="button"
+        aria-label={`Drag to reorder ${track.title}`}
+        title="Drag to reorder (or Alt+Up/Down)"
+        onPointerDown={startDrag}
+        onKeyDown={(e) => {
+          if (e.altKey && e.key === 'ArrowUp' && canMoveUp) {
+            e.preventDefault();
+            move(at, at - 1);
+          } else if (e.altKey && e.key === 'ArrowDown' && canMoveDown) {
+            e.preventDefault();
+            move(at, at + 1);
+          }
+        }}
+        className="grid h-8 w-[18px] cursor-grab touch-none place-items-center rounded-[5px] text-tertiary opacity-45 transition-opacity group-hover/row:opacity-100 hover:bg-quinary hover:text-primary active:cursor-grabbing"
+      >
+        <GripVertical size={14} />
+      </button>
+
       <div className="relative size-10">
         <Artwork src={track.thumbnail} displayWidth={40} radius="var(--radius-artwork-small)" />
-        {/* The ✕ over the artwork's top-left, on hover. */}
         <button
           className="absolute -top-1.5 -left-1.5 hidden size-[22px] place-items-center rounded-full bg-thick-material text-primary shadow-[0_1px_3px_#0004] [backdrop-filter:blur(10px)] group-hover/row:grid"
           aria-label={`Remove ${track.title}`}
@@ -64,12 +76,16 @@ function Row({
           <X size={12} strokeWidth={3} />
         </button>
       </div>
+
       <button className="flex min-w-0 flex-col text-start" onClick={() => jumpTo(at)} aria-label={`Play ${track.title}`}>
         <span className="truncate type-body text-primary">{track.title}</span>
         <span className="truncate type-body text-secondary">{track.artists.map((a) => a.name).join(', ')}</span>
       </button>
+
       <div className="relative grid items-center justify-items-end">
-        <span className="type-body tabular-nums text-secondary group-hover/row:invisible group-has-[[data-open]]/row:invisible">{formatDuration(track.durationSec)}</span>
+        <span className="type-body tabular-nums text-secondary group-hover/row:invisible group-has-[[data-open]]/row:invisible">
+          {formatDuration(track.durationSec)}
+        </span>
         <button
           className="absolute inset-y-0 right-0 my-auto hidden size-7 place-items-center rounded-full text-key group-hover/row:grid data-open:grid"
           aria-label={`More options for ${track.title}`}
@@ -80,6 +96,7 @@ function Row({
           <MoreHorizontal size={16} />
         </button>
       </div>
+
       {anchor && (
         <Menu anchor={anchor} onClose={close} label={track.title}>
           <MenuItem onSelect={() => (close(), jumpTo(at))}>Play Now</MenuItem>
@@ -107,7 +124,6 @@ export function UpNext() {
   const queue = usePlayer((s) => s.queue);
   const index = usePlayer((s) => s.index);
   const localAutoplay = usePlayer((s) => s.autoplay);
-  // In a party AutoPlay is the party's setting (Autoplay.autoplayEnabledFor).
   const inParty = useParty((s) => !!s.code);
   const partyAutoplay = useParty((s) => s.playback.autoplayEnabled);
   const autoplay = inParty ? partyAutoplay : localAutoplay;
@@ -116,7 +132,6 @@ export function UpNext() {
   const automix = usePlayer((s) => s.automix);
   const { clearUpNext, setAutoplay, setCrossfade, setAutomix, move } = usePlayer.getState();
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
-  const [dragFrom, setDragFrom] = useState<number | null>(null);
   const close = useCallback(() => setAnchor(null), []);
 
   const tiers = queue.map((e) => e.tier);
@@ -127,20 +142,38 @@ export function UpNext() {
   const afterAutoplay = upcoming.filter(({ at }) => at >= autoplayAt);
   const playingFrom = queue[index]?.source?.title;
 
-  const rows = (items: typeof upcoming) =>
-    items.map(({ entry, at }) => (
-      <Row
-        key={entry.entryId}
-        entry={entry}
-        at={at}
-        dragging={dragFrom === at}
-        onDragStart={setDragFrom}
-        onDropAt={(to) => {
-          if (dragFrom !== null) move(dragFrom, to);
-          setDragFrom(null);
-        }}
-      />
-    ));
+  const handleMove = useCallback(
+    (fromPos: number, toPos: number) => {
+      const fromAt = upcoming[fromPos]?.at;
+      const toAt = upcoming[toPos]?.at;
+      if (fromAt !== undefined && toAt !== undefined) move(fromAt, toAt);
+    },
+    [upcoming, move],
+  );
+
+  const { drag, registerRow, startDrag, rowStyle } = useDragReorder({
+    count: upcoming.length,
+    onMove: handleMove,
+  });
+
+  const rows = (items: typeof upcoming, offset: number) =>
+    items.map(({ entry, at }, idx) => {
+      const pos = offset + idx;
+      return (
+        <Row
+          key={entry.entryId}
+          entry={entry}
+          at={at}
+          canMoveUp={pos > 0}
+          canMoveDown={pos < upcoming.length - 1}
+          isDragged={drag?.from === pos}
+          isDropTarget={drag !== null && drag.from !== pos && drag.to === pos}
+          registerRow={registerRow(pos)}
+          startDrag={(e) => startDrag(pos, e, true)}
+          style={rowStyle(pos)}
+        />
+      );
+    });
 
   return (
     <>
@@ -190,14 +223,14 @@ export function UpNext() {
         </div>
       ) : (
         <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-[120px] [scrollbar-width:thin]">
-          <ol className={list}>{rows(beforeAutoplay)}</ol>
+          <ol className={list}>{rows(beforeAutoplay, 0)}</ol>
           {afterAutoplay.length > 0 && (
             <>
               <h4 className="mx-2.5 mt-[18px] mb-0.5 flex items-center gap-1.5 type-callout-emphasized">
                 <InfinityIcon size={14} strokeWidth={2.4} /> AutoPlay
               </h4>
               <p className="mx-2.5 mb-2 type-callout text-secondary">Similar music, from YouTube Music’s radio.</p>
-              <ol className={list}>{rows(afterAutoplay)}</ol>
+              <ol className={list}>{rows(afterAutoplay, beforeAutoplay.length)}</ol>
             </>
           )}
         </div>

@@ -102,6 +102,35 @@
       opacity: 0.7;
     }
   }
+  @keyframes eq-bounce {
+    0%,
+    100% {
+      transform: scaleY(0.35);
+    }
+    50% {
+      transform: scaleY(1);
+    }
+  }
+  @keyframes toast-pop {
+    from {
+      opacity: 0;
+      transform: translateY(10px) scale(0.95);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+  @keyframes transport-pop {
+    0% {
+      opacity: 0;
+      transform: scale(0.72);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
 }
 
 /*
@@ -471,6 +500,41 @@
 
   .liquid-rise {
     animation: liquid-rise 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .transport-btn {
+    transition:
+      transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+      background-color 0.16s ease,
+      color 0.16s ease,
+      opacity 0.16s ease;
+  }
+  .transport-btn:enabled:hover {
+    transform: scale(1.06);
+  }
+  .transport-btn:enabled:active {
+    transform: scale(0.88);
+  }
+
+  .transport-glyph {
+    animation: transport-pop 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .eq-bar {
+    transform-origin: bottom;
+    animation: eq-bounce 0.82s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+  .eq-bar-2 {
+    animation-delay: -0.28s;
+    animation-duration: 0.68s;
+  }
+  .eq-bar-3 {
+    animation-delay: -0.52s;
+    animation-duration: 0.9s;
+  }
+
+  .toast-pop {
+    animation: toast-pop 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
   }
 
   @keyframes liquid-rise {

@@ -1,4 +1,4 @@
-import { ArrowUp, Disc3, Headphones, Library, Music2, Puzzle, Search, Settings, Sparkles } from 'lucide-react';
+import { ArrowUp, Disc3, Headphones, ListMusic, Music2, Puzzle, Search, Settings, Sparkles } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
 import { PrefetchLink } from '@/components/PrefetchLink';
@@ -73,13 +73,10 @@ function DeepSeekHero() {
   return (
     <section className="deepseek-hero-bg border-b border-divider px-(--body-gutter) pt-12 pb-14 max-sm:pt-8 max-sm:pb-10">
       <div className="mx-auto flex max-w-[880px] flex-col items-center text-center">
-        <PrefetchLink
-          to="/extension"
-          className="mb-4 inline-flex items-center gap-1.5 type-callout text-tertiary transition-colors hover:text-primary"
-        >
+        <div className="mb-4 inline-flex items-center gap-1.5 type-callout text-tertiary">
           <Sparkles size={13} className="text-key" />
-          <span>{extReady ? 'Cansic Extension connected · Inspired by BitChord' : 'Inspired by BitChord · Connect extension for full playback'}</span>
-        </PrefetchLink>
+          <span>{extReady ? 'Cansic Extension connected · Studio Audio' : 'Inspired by BitChord · Instant Playback & Synced Lyrics'}</span>
+        </div>
 
         <h1 className="deepseek-headline text-[44px] leading-[1.2] font-normal tracking-[-0.02em] max-sm:text-[32px]">
           Listen without the noise
@@ -133,18 +130,18 @@ function DeepSeekHero() {
         {/* Three DeepSeek Glass Pills */}
         <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
           <PrefetchLink
-            to="/library/recent"
+            to="/playlists"
             className="deepseek-glass-pill inline-flex h-11 items-center gap-2 rounded-pill px-5 text-[15px] font-medium transition-colors"
           >
-            <Library size={16} />
-            <span>Library</span>
+            <ListMusic size={16} />
+            <span>Playlists</span>
           </PrefetchLink>
           <PrefetchLink
-            to="/extension"
+            to="/search"
             className="deepseek-glass-pill inline-flex h-11 items-center gap-2 rounded-pill px-5 text-[15px] font-medium transition-colors"
           >
-            <Puzzle size={16} />
-            <span>{extReady ? 'Extension Ready' : 'Set Up Extension'}</span>
+            <Search size={16} />
+            <span>Explore</span>
           </PrefetchLink>
           <PrefetchLink
             to="/settings"

@@ -1,4 +1,4 @@
-import { Mic2 } from 'lucide-react';
+import { ListMusic, Mic2 } from 'lucide-react';
 import { useState } from 'react';
 import { useKaraoke, MAX_PITCH, MIN_PITCH, pitchLabel } from '@/playback/karaoke';
 import {
@@ -20,11 +20,11 @@ import { useUi } from '@/state/ui';
 import { Lcd } from './Lcd';
 import { fadeForVolume, VolumeControl } from './VolumeControl';
 
-const control = 'grid place-items-center rounded-[6px] disabled:opacity-40';
+const control = 'transport-btn grid place-items-center rounded-[6px] disabled:opacity-40';
 // Shuffle and repeat: secondary, and the key colour when on, as Apple's toggles.
 const toggle = `${control} size-7 text-secondary aria-pressed:text-key`;
-const transport = `${control} size-7 text-primary`;
-const action = 'grid h-7 w-6 place-items-center rounded-[4px] text-primary aria-pressed:text-key';
+const transport = `${control} size-7 text-primary hover:bg-quinary`;
+const action = 'transport-btn grid h-7 w-6 place-items-center rounded-[4px] text-primary aria-pressed:text-key hover:bg-quinary';
 // The actions the volume level slides in over: they fade out while it's open.
 const fading = `${action} ${fadeForVolume}`;
 
@@ -72,7 +72,9 @@ export function PlayerBar() {
               <BackwardIcon size={26} />
             </button>
             <button className={transport} disabled={!hasTrack} aria-label={playing ? 'Pause' : 'Play'} onClick={togglePlay}>
-              {playing ? <PauseIcon size={28} /> : <PlayIcon size={28} />}
+              <span key={playing ? 'pause' : 'play'} className="transport-glyph grid place-items-center">
+                {playing ? <PauseIcon size={28} /> : <PlayIcon size={28} />}
+              </span>
             </button>
             <button className={transport} disabled={!hasTrack || !hasNext} aria-label="Next" onClick={next}>
               <ForwardIcon size={26} />
@@ -166,12 +168,22 @@ export function PlayerBar() {
             )}
           </div>
           {/* Always here: the panel itself says whether this track has lyrics, and from where. */}
-          <button className={fading} aria-label="Lyrics" aria-pressed={sidePanel === 'lyrics'} onClick={() => toggleSidePanel('lyrics')}>
+          <button className={fading} aria-label="Lyrics" title="Lyrics" aria-pressed={sidePanel === 'lyrics'} onClick={() => toggleSidePanel('lyrics')}>
             {sidePanel === 'lyrics' ? <LyricsActiveIcon size={18} /> : <LyricsIcon size={18} />}
           </button>
           <button
             className={fading}
+            aria-label="Playlists"
+            title="Playlists"
+            aria-pressed={sidePanel === 'playlists'}
+            onClick={() => toggleSidePanel('playlists')}
+          >
+            <ListMusic size={17} strokeWidth={2} />
+          </button>
+          <button
+            className={fading}
             aria-label="Up Next"
+            title="Up Next"
             aria-pressed={sidePanel === 'up-next'}
             onClick={() => toggleSidePanel('up-next')}
           >

@@ -2,7 +2,24 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath, URL } from 'node:url';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
-import { defineConfig, loadEnv } from 'vite';
+import { defineConfig, loadEnv, type Plugin } from 'vite';
+
+/** Serves `/api/yt` during local Vite dev so Cansic works without the browser extension. */
+function devYtProxy(): Plugin {
+  return {
+    name: 'dev-yt-proxy',
+    configureServer(server) {
+      server.middlewares.use('/api/yt', async (req, res, next) => {
+        try {
+          const mod = await server.ssrLoadModule('/api/yt.ts');
+          await mod.default(req, res);
+        } catch (err) {
+          next(err);
+        }
+      });
+    },
+  };
+}
 
 // The development extension's id, pinned by its manifest `key`
 // (web/extension/dev-key/). Read at build time so the page can message it.
@@ -26,7 +43,7 @@ function requirePartyServer(mode: string): void {
 
 export default defineConfig(() => {
   return {
-    plugins: [react(), tailwindcss()],
+    plugins: [react(), tailwindcss(), devYtProxy()],
     define: {
       DEV_EXTENSION_ID: JSON.stringify(devExtensionId()),
     },

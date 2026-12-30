@@ -114,20 +114,36 @@ function Row({ track, variant, position, fallbackArtwork, onPlayRow }: RowProps)
             <>
               <Artwork src={track.thumbnail ?? fallbackArtwork ?? null} displayWidth={40} radius="var(--radius-artwork-small)" />
               {current && (
-                // The playing row's marker: a still play glyph over the artwork (or where the number was).
+                // The playing row's marker: animated bars while playing, or play glyph when paused.
                 <span
-                  className="absolute inset-0 grid place-items-center rounded-artwork-sm bg-[rgb(0_0_0/0.45)] text-white group-hover/row:invisible"
+                  className="absolute inset-0 flex items-center justify-center gap-[2px] rounded-artwork-sm bg-[rgb(0_0_0/0.45)] text-white group-hover/row:invisible"
                   aria-label="Now playing"
                 >
-                  <PlayIcon size={18} />
+                  {playing ? (
+                    <>
+                      <span className="eq-bar h-3 w-[2.5px] rounded-full bg-white" />
+                      <span className="eq-bar eq-bar-2 h-3.5 w-[2.5px] rounded-full bg-white" />
+                      <span className="eq-bar eq-bar-3 h-2.5 w-[2.5px] rounded-full bg-white" />
+                    </>
+                  ) : (
+                    <PlayIcon size={18} />
+                  )}
                 </span>
               )}
             </>
           ) : (
             <span className="type-body text-secondary group-hover/row:invisible">
               {current ? (
-                <span className="grid place-items-center text-primary group-hover/row:invisible" aria-label="Now playing">
-                  <PlayIcon size={14} />
+                <span className="flex items-center justify-center gap-[2px] text-key group-hover/row:invisible" aria-label="Now playing">
+                  {playing ? (
+                    <>
+                      <span className="eq-bar h-2.5 w-[2px] rounded-full bg-key-bg" />
+                      <span className="eq-bar eq-bar-2 h-3.5 w-[2px] rounded-full bg-key-bg" />
+                      <span className="eq-bar eq-bar-3 h-2 w-[2px] rounded-full bg-key-bg" />
+                    </>
+                  ) : (
+                    <PlayIcon size={14} />
+                  )}
                 </span>
               ) : (
                 (track.index ?? position)
@@ -135,14 +151,16 @@ function Row({ track, variant, position, fallbackArtwork, onPlayRow }: RowProps)
             </span>
           )}
           <button
-            className={`absolute inset-0 grid place-items-center rounded-artwork-sm opacity-0 group-hover/row:opacity-100 focus-visible:opacity-100 group-data-unavailable/row:hidden ${
+            className={`transport-btn absolute inset-0 grid place-items-center rounded-artwork-sm opacity-0 transition-opacity duration-150 group-hover/row:opacity-100 focus-visible:opacity-100 group-data-unavailable/row:hidden ${
               variant === 'playlist' ? 'bg-lockup-hover text-white' : 'text-primary'
             }`}
             aria-label={playing ? `Pause ${track.title}` : `Play ${track.title}`}
             onClick={onPlay}
             disabled={!!unavailable}
           >
-            {playing ? <PauseIcon size={variant === 'playlist' ? 18 : 16} /> : <PlayIcon size={variant === 'playlist' ? 18 : 16} />}
+            <span key={playing ? 'pause' : 'play'} className="transport-glyph grid place-items-center">
+              {playing ? <PauseIcon size={variant === 'playlist' ? 18 : 16} /> : <PlayIcon size={variant === 'playlist' ? 18 : 16} />}
+            </span>
           </button>
         </div>
         <div
