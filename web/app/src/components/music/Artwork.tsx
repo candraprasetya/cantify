@@ -11,16 +11,19 @@ interface ArtworkProps {
   className?: string;
   /** Eager for above-the-fold heroes; lazy everywhere else. */
   eager?: boolean;
+  /** Omit the 0.5px inner stroke border for borderless editorial cards. */
+  borderless?: boolean;
 }
 
-const frame = 'relative isolate w-full overflow-hidden bg-joe artwork-stroke';
+const baseFrame = 'relative isolate w-full overflow-hidden bg-joe';
 
 /**
  * Fixed-aspect artwork: a neutral placeholder until the image decodes, then a
  * short fade (prompt §3). The 0.5px inner stroke is Apple's "has-borders"
  * treatment (report §1).
  */
-export function Artwork({ src, displayWidth, aspect = 1, radius, className, eager }: ArtworkProps) {
+export function Artwork({ src, displayWidth, aspect = 1, radius, className, eager, borderless }: ArtworkProps) {
+  const frame = borderless ? baseFrame : `${baseFrame} artwork-stroke`;
   const [loaded, setLoaded] = useState(false);
   // googleusercontent answers bursts with 429 (lib/artwork.ts). A failed load
   // is retried once after a pause, then falls back to YouTube's own URL.
