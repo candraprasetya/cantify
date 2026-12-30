@@ -1,4 +1,4 @@
-import { ListMusic, Moon, Plus, Settings, Sun } from 'lucide-react';
+import { ListMusic, Moon, Plus, Settings, Smartphone, Sun } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { MdOutlineExtension } from 'react-icons/md';
 import { PrefetchLink, PrefetchNavLink } from '@/components/PrefetchLink';
@@ -24,7 +24,9 @@ import { useExtensionUpdate } from '@/extension/useExtensionUpdate';
 import { useSpotifySignedIn } from '@/extension/useSpotifyAuth';
 import { useLocalPlaylists } from '@/state/playlists';
 import { useUi } from '@/state/ui';
+import { usePwaInstall } from '@/lib/usePwaInstall';
 import { AccountButton } from './AccountButton';
+import { InstallPwaModal } from './InstallPwaModal';
 
 interface NavItem {
   to: string;
@@ -226,7 +228,18 @@ export function Sidebar() {
   const theme = useUi((s) => s.theme);
   const setTheme = useUi((s) => s.setTheme);
   const isDark = theme === 'dark' || (theme === 'system' && typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches);
+  const pwa = usePwaInstall();
+  const [installOpen, setInstallOpen] = useState(false);
+  const showInstall = !pwa.isStandalone && (pwa.canPrompt || pwa.isIos || pwa.isAndroid);
   const close = () => setDrawerOpen(false);
+  const onInstall = async () => {
+    close();
+    if (pwa.canPrompt) {
+      const outcome = await pwa.promptInstall();
+      if (outcome !== 'unavailable') return;
+    }
+    setInstallOpen(true);
+  };
 
   return (
     <>
@@ -261,6 +274,14 @@ export function Sidebar() {
             )}
           </PrefetchNavLink>
           <AccountButton />
+          {showInstall && (
+            <button type="button" className={item} onClick={onInstall} aria-label="Install Cantify App">
+              <span className={icon}>
+                <Smartphone size={17} strokeWidth={1.8} />
+              </span>
+              <span className={navLabel}>Install App</span>
+            </button>
+          )}
           <button
             type="button"
             className={item}
@@ -281,6 +302,7 @@ export function Sidebar() {
         </div>
       </nav>
       {drawerOpen && <div className="absolute inset-0 z-[calc(var(--z-web-chrome)-1)] hidden bg-scrim max-sm:block" onClick={close} aria-hidden="true" />}
+      <InstallPwaModal open={installOpen} onClose={() => setInstallOpen(false)} isIos={pwa.isIos} />
     </>
   );
 }

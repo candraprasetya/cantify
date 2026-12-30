@@ -12,6 +12,12 @@ window.addEventListener('vite:preloadError', () => {
   window.location.reload();
 });
 
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js').catch(() => {
+    // Ignore SW registration failure (e.g. private browsing).
+  });
+}
+
 const router = createBrowserRouter(routes);
 
 createRoot(document.getElementById('root')!).render(

@@ -1,4 +1,4 @@
-import { ChevronRight, Terminal, Users } from 'lucide-react';
+import { ChevronRight, Smartphone, Terminal, Users } from 'lucide-react';
 import { lazy, Suspense, useState, type ComponentType, type ReactNode } from 'react';
 import { MdOutlineExtension } from 'react-icons/md';
 import { SiApplemusic, SiDiscord, SiSpotify, SiYoutubemusic } from 'react-icons/si';
@@ -8,6 +8,8 @@ import { useDiscord } from '@/extension/useDiscord';
 import { useExtension } from '@/extension/useExtension';
 import { useYtAuth } from '@/extension/useYtAuth';
 import { useParty } from '@/party/useParty';
+import { usePwaInstall } from '@/lib/usePwaInstall';
+import { InstallPwaModal } from '@/shell/InstallPwaModal';
 import { useHistorySettings } from '@/playback/historyReporting';
 import { Select } from '@/components/Select';
 import { AUTOMIX_BARS } from '@/playback/automix/choices';
@@ -61,6 +63,8 @@ export default function SettingsPage() {
   const yt = useYtAuth();
   const discord = useDiscord();
   const party = useParty();
+  const pwa = usePwaInstall();
+  const [installOpen, setInstallOpen] = useState(false);
   const autoplay = usePlayer((s) => s.autoplay);
   const crossfadeSec = usePlayer((s) => s.crossfadeSec);
   const automix = usePlayer((s) => s.automix);
@@ -149,6 +153,42 @@ export default function SettingsPage() {
             value={party.code ? `In party ${party.code}` : 'Listen in sync with friends'}
           />
         </section>
+
+        <h2 className={settingsUi.sectionHeader}>Install App (PWA)</h2>
+        <section className={settingsUi.group}>
+          {pwa.isStandalone ? (
+            <div className={settingsUi.integration}>
+              <Glyph Icon={Smartphone} color="#0071E3" />
+              <span className={settingsUi.integrationName}>Cantify App</span>
+              <span className={settingsUi.value}>Installed</span>
+            </div>
+          ) : (
+            <button
+              type="button"
+              className={`${settingsUi.integration} w-full text-left transition-colors hover:bg-tracklist-hover`}
+              onClick={async () => {
+                if (pwa.canPrompt) {
+                  const outcome = await pwa.promptInstall();
+                  if (outcome !== 'unavailable') return;
+                }
+                setInstallOpen(true);
+              }}
+            >
+              <Glyph Icon={Smartphone} color="#0071E3" />
+              <span className={settingsUi.integrationName}>Install Cantify</span>
+              <span className={settingsUi.value}>
+                {pwa.isIos ? 'iOS · Add to Home Screen' : pwa.canPrompt ? 'Install on this device' : 'Android & iOS'}
+              </span>
+              <ChevronRight size={15} className="shrink-0 text-tertiary" />
+            </button>
+          )}
+        </section>
+        <p className={settingsUi.footer}>
+          {pwa.isIos
+            ? 'On iPhone/iPad, open in Safari → Share → Add to Home Screen for full-screen playback.'
+            : 'Install Cantify on Android, iOS, or desktop for a standalone app icon and full-screen player.'}
+        </p>
+        <InstallPwaModal open={installOpen} onClose={() => setInstallOpen(false)} isIos={pwa.isIos} />
 
         <h2 className={settingsUi.sectionHeader}>Playback</h2>
         <section className={settingsUi.group}>
