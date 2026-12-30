@@ -12,6 +12,7 @@
 
 <br/>
 
+[![Live App](https://img.shields.io/badge/Live_App-cantify.vercel.app-0071E3?style=for-the-badge&labelColor=0d1117)](https://cantify.vercel.app)
 [![License](https://img.shields.io/github/license/candraprasetya/cantify?style=for-the-badge&labelColor=0d1117)](https://github.com/candraprasetya/cantify/blob/candraprasetya/LICENSE)
 [![Web Stack](https://img.shields.io/badge/Web-React_19_%7C_Vite_%7C_TS-18181b?style=for-the-badge&labelColor=0d1117)](web/)
 [![Mobile Stack](https://img.shields.io/badge/Mobile-Kotlin_%7C_Compose-18181b?style=for-the-badge&labelColor=0d1117)](app/)
@@ -27,9 +28,22 @@
 
 ---
 
-<div align="center">
-<img src="Banner.png" alt="Cantify banner" width="100%" />
-</div>
+## Preview — [cantify.vercel.app](https://cantify.vercel.app)
+
+<table>
+  <tr>
+    <td width="72%" align="center" valign="top">
+      <img src="docs/screenshots/desktop-home.png" alt="Cantify Desktop Web Player" width="100%" />
+      <br/>
+      <sub><strong>Desktop</strong> · Frosted Liquid Glass Sidebar, Unified Search &amp; Floating PlayerBar</sub>
+    </td>
+    <td width="28%" align="center" valign="top">
+      <img src="docs/screenshots/mobile-home.png" alt="Cantify Mobile PWA" width="100%" />
+      <br/>
+      <sub><strong>Mobile PWA</strong> · Apple Liquid Glass Dock &amp; Background Play</sub>
+    </td>
+  </tr>
+</table>
 
 ## Features
 
