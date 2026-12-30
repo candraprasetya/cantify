@@ -28,22 +28,11 @@
 
 ---
 
-## Preview — [cantify.vercel.app](https://cantify.vercel.app)
-
-<table>
-  <tr>
-    <td width="72%" align="center" valign="top">
-      <img src="docs/screenshots/desktop-home.png" alt="Cantify Desktop Web Player" width="100%" />
-      <br/>
-      <sub><strong>Desktop</strong> · Frosted Liquid Glass Sidebar, Unified Search &amp; Floating PlayerBar</sub>
-    </td>
-    <td width="28%" align="center" valign="top">
-      <img src="docs/screenshots/mobile-home.png" alt="Cantify Mobile PWA" width="100%" />
-      <br/>
-      <sub><strong>Mobile PWA</strong> · Apple Liquid Glass Dock &amp; Background Play</sub>
-    </td>
-  </tr>
-</table>
+<div align="center">
+  <a href="https://cantify.vercel.app">
+    <img src="Banner.png" alt="Cantify — Desktop & Mobile PWA" width="100%" />
+  </a>
+</div>
 
 ## Features
 
