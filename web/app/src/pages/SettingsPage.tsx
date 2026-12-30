@@ -144,7 +144,7 @@ export default function SettingsPage() {
         <section className={settingsUi.group}>
           <LinkRow
             to="/settings/listen-together"
-            icon={<Glyph Icon={Users} color="#4176e6" />}
+            icon={<Glyph Icon={Users} color="#5b8def" />}
             title="Listen Together"
             value={party.code ? `In party ${party.code}` : 'Listen in sync with friends'}
           />
@@ -263,9 +263,9 @@ export default function SettingsPage() {
               label="Appearance"
               value={theme}
               options={[
-                { value: 'system', label: 'System' },
-                { value: 'light', label: 'Light (DeepSeek Sky)' },
+                { value: 'light', label: 'Light (Liquid Glass)' },
                 { value: 'dark', label: 'Dark (Harness)' },
+                { value: 'system', label: 'System' },
               ]}
               onChange={setTheme}
             />

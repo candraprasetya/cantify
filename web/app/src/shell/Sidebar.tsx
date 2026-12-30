@@ -1,4 +1,4 @@
-import { ListMusic, Plus, Settings } from 'lucide-react';
+import { ListMusic, Moon, Plus, Settings, Sun } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { MdOutlineExtension } from 'react-icons/md';
 import { PrefetchLink, PrefetchNavLink } from '@/components/PrefetchLink';
@@ -223,6 +223,9 @@ export function Sidebar() {
   const update = useExtensionUpdate();
   const signedIn = useSignedIn();
   const spotifySignedIn = useSpotifySignedIn();
+  const theme = useUi((s) => s.theme);
+  const setTheme = useUi((s) => s.setTheme);
+  const isDark = theme === 'dark' || (theme === 'system' && typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches);
   const close = () => setDrawerOpen(false);
 
   return (
@@ -258,6 +261,17 @@ export function Sidebar() {
             )}
           </PrefetchNavLink>
           <AccountButton />
+          <button
+            type="button"
+            className={item}
+            onClick={() => setTheme(isDark ? 'light' : 'dark')}
+            aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+          >
+            <span className={icon}>
+              {isDark ? <Sun size={17} strokeWidth={1.8} /> : <Moon size={17} strokeWidth={1.8} />}
+            </span>
+            <span className={navLabel}>{isDark ? 'Light Mode' : 'Dark Mode'}</span>
+          </button>
           <PrefetchNavLink to="/settings" className={item} onClick={close}>
             <span className={icon}>
               <Settings size={18} strokeWidth={1.8} />

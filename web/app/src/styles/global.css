@@ -443,32 +443,38 @@
   }
 
   .deepseek-prompt-card {
-    background-color: rgba(235, 242, 249, 0.85);
-    border: 2px solid rgba(30, 35, 44, 0.06);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    background-color: rgba(255, 255, 255, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow:
+      0 12px 36px rgba(21, 36, 67, 0.08),
+      inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(22px) saturate(180%);
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
   }
 
   .deepseek-glass-pill {
-    background-color: #e9eef7;
-    border: 1px solid #c3ccd9;
-    color: #1e232c;
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    background-color: rgba(255, 255, 255, 0.68);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    color: #152443;
+    box-shadow:
+      0 4px 16px rgba(21, 36, 67, 0.06),
+      inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(18px) saturate(180%);
+    -webkit-backdrop-filter: blur(18px) saturate(180%);
   }
   .deepseek-glass-pill:hover {
-    background-color: #dfe7f4;
+    background-color: rgba(255, 255, 255, 0.88);
   }
 
   .deepseek-chip {
-    background-color: #ebf2f9;
-    border: 1px solid #bac5d6;
-    color: #1e232c;
+    background-color: rgba(244, 248, 255, 0.8);
+    border: 1px solid rgba(91, 141, 239, 0.22);
+    color: #152443;
   }
   .deepseek-chip[data-active='true'] {
-    background-color: #c0d0ee;
-    border-color: rgba(65, 118, 230, 0.3);
-    color: #4176e6;
+    background-color: rgba(91, 141, 239, 0.16);
+    border-color: rgba(91, 141, 239, 0.4);
+    color: #5b8def;
   }
 
   .deepseek-headline {
@@ -535,6 +541,40 @@
 
   .toast-pop {
     animation: toast-pop 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .logo-prism {
+    transform-origin: 128px 55px;
+    transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .logo-frame {
+    transform-origin: 65px 55px;
+    transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .logo-mark-animated .logo-prism {
+    animation: logo-prism-breathe 3.6s ease-in-out infinite;
+  }
+  .group:hover .logo-mark-animated .logo-prism,
+  a:hover .logo-mark-animated .logo-prism,
+  .logo-mark-animated:hover .logo-prism {
+    transform: translate(5px, -2px) scale(1.08);
+  }
+  .group:hover .logo-mark-animated .logo-frame,
+  a:hover .logo-mark-animated .logo-frame,
+  .logo-mark-animated:hover .logo-frame {
+    transform: translateX(-2px);
+  }
+
+  @keyframes logo-prism-breathe {
+    0%,
+    100% {
+      transform: translate(0, 0) scale(1);
+      opacity: 1;
+    }
+    50% {
+      transform: translate(3px, -1.5px) scale(1.04);
+      opacity: 0.88;
+    }
   }
 
   @keyframes liquid-rise {

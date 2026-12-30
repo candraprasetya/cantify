@@ -66,33 +66,33 @@
   --z-contextual-menus: 9951;
   --z-modal: 10001;
 
-  /* ---- Colour: light (DeepSeek Light Canvas + Cobalt Blue) ------------- */
+  /* ---- Colour: light (Liquid Glass Light + Logo Blue #5b8def) ------------- */
   color-scheme: light;
 
-  --pageBG: #f9f8f8;
-  --pageBG-rgb: 249, 248, 248;
+  --pageBG: #f4f7fc;
+  --pageBG-rgb: 244, 247, 252;
 
-  --systemPrimary: #1e232c;
-  --systemSecondary: #575757;
-  --systemTertiary: #81858c;
-  --systemQuaternary: rgba(30, 35, 44, 0.1);
-  --systemQuinary: rgba(30, 35, 44, 0.05);
+  --systemPrimary: #152443;
+  --systemSecondary: #4a5974;
+  --systemTertiary: #75839c;
+  --systemQuaternary: rgba(21, 36, 67, 0.1);
+  --systemQuinary: rgba(21, 36, 67, 0.05);
 
   --systemPrimary-onDark: #ffffff;
   --systemSecondary-onDark: #a3b1c6;
   --systemTertiary-onDark: #858585;
 
-  --keyColor: #4176e6;
-  --keyColor-rgb: 65, 118, 230;
-  --keyColor-rollover: #3363cc;
-  --keyColor-pressed: #2852b3;
-  --keyColorBG: #4176e6;
-  --selectionColor: #4176e6;
-  --keyColor-focus-color: rgba(65, 118, 230, 0.45);
+  --keyColor: #5b8def;
+  --keyColor-rgb: 91, 141, 239;
+  --keyColor-rollover: #477ae0;
+  --keyColor-pressed: #3667cc;
+  --keyColorBG: #5b8def;
+  --selectionColor: #5b8def;
+  --keyColor-focus-color: rgba(91, 141, 239, 0.45);
 
   --systemRed: #ff3b30;
   --systemGreen: #28cd41;
-  --systemBlue: #007aff;
+  --systemBlue: #5b8def;
   --systemGray: #8e8e93;
   --systemGray2: #aeaeb2;
   --systemGray3: #c7c7cc;
@@ -100,26 +100,26 @@
   --systemGray5: #e5e5ea;
   --systemGray6: #f2f2f7;
 
-  --labelDivider: #eae9e9;
-  --vibrantDivider: #c3ccd9;
+  --labelDivider: rgba(21, 36, 67, 0.08);
+  --vibrantDivider: rgba(91, 141, 239, 0.22);
 
-  --glassMaterialBackground: rgba(235, 242, 249, 0.88);
-  --glassMaterialShadowColor: rgba(21, 36, 67, 0.08);
-  --glassMaterialInnerStroke: #c3ccd9;
-  --glassMaterialInnerStrokeAlpha: 0.45;
-  --glassMaterialBackdropFilter: saturate(160%) blur(12px);
+  --glassMaterialBackground: rgba(255, 255, 255, 0.72);
+  --glassMaterialShadowColor: rgba(21, 36, 67, 0.1);
+  --glassMaterialInnerStroke: rgba(255, 255, 255, 0.9);
+  --glassMaterialInnerStrokeAlpha: 0.85;
+  --glassMaterialBackdropFilter: saturate(190%) blur(22px);
 
-  --systemStandardThinMaterialSover: rgba(235, 242, 249, 0.7);
-  --systemStandardThickMaterialSover: rgba(235, 242, 249, 0.92);
-  --systemHeaderMaterialSover: rgba(249, 248, 248, 0.92);
+  --systemStandardThinMaterialSover: rgba(244, 248, 255, 0.72);
+  --systemStandardThickMaterialSover: rgba(255, 255, 255, 0.88);
+  --systemHeaderMaterialSover: rgba(244, 247, 252, 0.86);
 
-  --navSidebarSelectedState: #c0d0ee;
-  --tracklistHoverColor: rgba(65, 118, 230, 0.06);
-  --shelfBG: rgba(235, 242, 249, 0.55);
-  --opaqueShelfBG: #ffffff;
-  --footerBg: #f9f8f8;
+  --navSidebarSelectedState: rgba(91, 141, 239, 0.15);
+  --tracklistHoverColor: rgba(91, 141, 239, 0.08);
+  --shelfBG: rgba(255, 255, 255, 0.65);
+  --opaqueShelfBG: rgba(255, 255, 255, 0.86);
+  --footerBg: #f4f7fc;
   --lockupHoverBGColor: rgba(21, 36, 67, 0.25);
-  --genericJoeColor: #e9eef7;
+  --genericJoeColor: #e8eef8;
   --modalScrimColor: #00000073;
   --searchBarBorderColor: #00000026;
   --segmentedControlBG: #7676801f;
@@ -168,8 +168,8 @@
     --keyColor: #5b8def;
     --keyColor-rgb: 91, 141, 239;
     --keyColor-rollover: #729ff5;
-    --keyColor-pressed: #4176e6;
-    --keyColorBG: #4176e6;
+    --keyColor-pressed: #477ae0;
+    --keyColorBG: #5b8def;
     --selectionColor: #254163;
 
     --systemRed: #ff453a;
@@ -231,8 +231,8 @@
   --keyColor: #5b8def;
   --keyColor-rgb: 91, 141, 239;
   --keyColor-rollover: #729ff5;
-  --keyColor-pressed: #4176e6;
-  --keyColorBG: #4176e6;
+  --keyColor-pressed: #477ae0;
+  --keyColorBG: #5b8def;
   --selectionColor: #254163;
 
   --systemRed: #ff453a;

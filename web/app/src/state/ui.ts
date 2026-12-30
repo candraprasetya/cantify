@@ -7,7 +7,7 @@ const THEME_KEY = 'cantify:theme';
 
 function readTheme(): ThemePreference {
   const saved = localStorage.getItem(THEME_KEY);
-  return saved === 'light' || saved === 'dark' ? saved : 'system';
+  return saved === 'dark' || saved === 'system' ? saved : 'light';
 }
 
 function applyTheme(theme: ThemePreference): void {
