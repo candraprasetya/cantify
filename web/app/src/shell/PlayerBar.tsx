@@ -1,4 +1,4 @@
-import { Loader2, Mic2 } from 'lucide-react';
+import { Loader2, SlidersHorizontal } from 'lucide-react';
 import { useState } from 'react';
 import { useKaraoke, MAX_PITCH, MIN_PITCH, pitchLabel } from '@/playback/karaoke';
 import {
@@ -13,15 +13,12 @@ import {
   ShuffleIcon,
   UpNextIcon,
 } from '@/components/icons/Transport';
-import { TrackMenu } from '@/components/music/TrackMenu';
 import { usePlayer } from '@/state/player';
 import { useUi } from '@/state/ui';
 import { Lcd } from './Lcd';
 import { fadeForVolume, VolumeControl } from './VolumeControl';
 
 const control = 'transport-btn grid place-items-center rounded-full disabled:opacity-40';
-// Shuffle and repeat: secondary, and the key colour when on, as Apple's toggles.
-const toggle = `${control} size-7 text-secondary aria-pressed:text-key hover:bg-quinary/70`;
 const transport = `${control} size-7 text-primary hover:bg-quinary`;
 const action = 'transport-btn grid size-7 place-items-center rounded-full text-primary aria-pressed:text-key hover:bg-quinary';
 // The actions the volume level slides in over: they fade out while it's open.
@@ -32,11 +29,6 @@ export function PlayerBar() {
   const sidePanel = useUi((s) => s.sidePanel);
   const toggleSidePanel = useUi((s) => s.toggleSidePanel);
   const hasTrack = usePlayer((s) => s.nowPlaying !== null);
-  // The queue's entry for what's playing: the track menu needs the full track.
-  const track = usePlayer((s) => {
-    const entry = s.queue[s.index]?.track;
-    return entry && entry.videoId === s.nowPlaying?.videoId ? entry : null;
-  });
   const status = usePlayer((s) => s.status);
   const loading = status === 'loading' || status === 'buffering';
   const playing = status === 'playing';
@@ -49,7 +41,7 @@ export function PlayerBar() {
   const semitones = useKaraoke((s) => s.semitones);
   const setSemitones = useKaraoke((s) => s.setSemitones);
   const resetPitch = useKaraoke((s) => s.resetPitch);
-  const [karaokeOpen, setKaraokeOpen] = useState(false);
+  const [studioOpen, setStudioOpen] = useState(false);
   const [volumeOpen, setVolumeOpen] = useState(false);
 
   return (
@@ -59,82 +51,92 @@ export function PlayerBar() {
       data-panel-open={sidePanel !== null}
     >
       <div
-        className="liquid-glass app-intro-pill player-pill-playing group/pill pointer-events-auto relative grid h-(--player-pill-height) w-[min(680px,100%)] grid-cols-[172px_minmax(220px,1fr)_auto] items-center rounded-pill px-5 transition-[transform,box-shadow,background-color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5"
+        className="liquid-glass app-intro-pill player-pill-playing group/pill pointer-events-auto relative grid h-(--player-pill-height) w-[min(680px,100%)] grid-cols-[112px_minmax(240px,1fr)_auto] items-center rounded-pill px-5 transition-[transform,box-shadow,background-color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5"
         data-playing={playing || undefined}
         data-loading={loading || undefined}
         role="region"
         aria-label="Player"
       >
-        <div className="flex items-center justify-between pr-2">
-          <button className={toggle} aria-label="Shuffle" aria-pressed={shuffle} onClick={toggleShuffle}>
-            <ShuffleIcon size={28} />
+        <div className="flex items-center justify-start gap-1.5">
+          <button className={transport} disabled={!hasTrack} aria-label="Previous" onClick={previous}>
+            <BackwardIcon size={26} />
           </button>
-          <div className="flex items-center gap-1.5">
-            <button className={transport} disabled={!hasTrack} aria-label="Previous" onClick={previous}>
-              <BackwardIcon size={26} />
-            </button>
-            <button
-              className={transport}
-              disabled={!hasTrack}
-              aria-label={loading ? 'Loading track' : playing ? 'Pause' : 'Play'}
-              aria-busy={loading || undefined}
-              onClick={togglePlay}
-            >
-              <span key={loading ? 'load' : playing ? 'pause' : 'play'} className="transport-glyph grid place-items-center">
-                {loading ? (
-                  <Loader2 size={20} strokeWidth={2.4} className="animate-spin text-key" />
-                ) : playing ? (
-                  <PauseIcon size={28} />
-                ) : (
-                  <PlayIcon size={28} />
-                )}
-              </span>
-            </button>
-            <button className={transport} disabled={!hasTrack || !hasNext} aria-label="Next" onClick={next}>
-              <ForwardIcon size={26} />
-            </button>
-          </div>
           <button
-            className={toggle}
-            aria-label={repeat === 'one' ? 'Repeat one' : repeat === 'all' ? 'Repeat all' : 'Repeat'}
-            aria-pressed={repeat !== 'off'}
-            onClick={cycleRepeat}
+            className={transport}
+            disabled={!hasTrack}
+            aria-label={loading ? 'Loading track' : playing ? 'Pause' : 'Play'}
+            aria-busy={loading || undefined}
+            onClick={togglePlay}
           >
-            {repeat === 'one' ? <RepeatOneIcon size={28} /> : <RepeatIcon size={28} />}
+            <span key={loading ? 'load' : playing ? 'pause' : 'play'} className="transport-glyph grid place-items-center">
+              {loading ? (
+                <Loader2 size={20} strokeWidth={2.4} className="animate-spin text-key" />
+              ) : playing ? (
+                <PauseIcon size={28} />
+              ) : (
+                <PlayIcon size={28} />
+              )}
+            </span>
+          </button>
+          <button className={transport} disabled={!hasTrack || !hasNext} aria-label="Next" onClick={next}>
+            <ForwardIcon size={26} />
           </button>
         </div>
 
-        <div className="h-full min-w-0 px-4">
+        <div className="h-full min-w-0 px-3">
           <Lcd />
         </div>
 
         <div
-          className="group/actions relative flex items-center justify-end gap-1.5"
+          className="group/actions relative flex items-center justify-end gap-2"
           data-volume-open={volumeOpen || undefined}
           onPointerLeave={() => setVolumeOpen(false)}
           onBlur={(e) => {
             if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setVolumeOpen(false);
           }}
         >
-          {track && <TrackMenu track={track} className={fading} placement="above-end" />}
-          {/* Karaoke & Pitch / Transpose popover */}
+          {/* Studio Audio & Playback popover (Shuffle, Repeat, Karaoke, Pitch) */}
           <div className="relative">
             <button
               className={fading}
-              aria-label="Karaoke & Pitch"
-              title="Karaoke & Pitch (Transpose)"
-              aria-pressed={karaokeEnabled || semitones !== 0}
-              onClick={() => setKaraokeOpen((v) => !v)}
+              aria-label="Audio & Playback Controls"
+              title="Audio & Playback Controls"
+              aria-pressed={shuffle || repeat !== 'off' || karaokeEnabled || semitones !== 0}
+              onClick={() => setStudioOpen((v) => !v)}
             >
-              <Mic2 size={17} strokeWidth={1.9} />
+              <SlidersHorizontal size={16} strokeWidth={1.9} />
             </button>
-            {karaokeOpen && (
+            {studioOpen && (
               <div
-                className="liquid-glass liquid-rise absolute right-0 bottom-10 z-(--z-contextual-menus) flex w-[220px] flex-col gap-3 rounded-[16px] p-3 text-left"
+                className="liquid-glass liquid-rise absolute right-0 bottom-10 z-(--z-contextual-menus) flex w-[236px] flex-col gap-3 rounded-[18px] p-3.5 text-left"
                 role="dialog"
-                aria-label="Karaoke and Pitch controls"
+                aria-label="Audio and Playback controls"
               >
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    aria-pressed={shuffle}
+                    onClick={toggleShuffle}
+                    className={`flex flex-1 items-center justify-center gap-1.5 rounded-[10px] py-1.5 text-[12px] font-medium transition-colors ${
+                      shuffle ? 'bg-key-bg text-white' : 'bg-quinary text-secondary hover:text-primary'
+                    }`}
+                  >
+                    <ShuffleIcon size={18} />
+                    <span>Shuffle</span>
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={repeat !== 'off'}
+                    onClick={cycleRepeat}
+                    className={`flex flex-1 items-center justify-center gap-1.5 rounded-[10px] py-1.5 text-[12px] font-medium transition-colors ${
+                      repeat !== 'off' ? 'bg-key-bg text-white' : 'bg-quinary text-secondary hover:text-primary'
+                    }`}
+                  >
+                    {repeat === 'one' ? <RepeatOneIcon size={18} /> : <RepeatIcon size={18} />}
+                    <span>{repeat === 'one' ? 'Repeat 1' : repeat === 'all' ? 'Repeat All' : 'Repeat'}</span>
+                  </button>
+                </div>
+                <div className="flex items-center justify-between border-t border-divider pt-2.5">
                   <span className="text-[12px] font-medium text-primary">Karaoke Mode</span>
                   <button
                     type="button"
