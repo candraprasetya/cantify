@@ -21,6 +21,7 @@ import {
   type QueueSource,
 } from '@/playback/queue/timeline';
 import { trackLog } from '@/playback/trackLog';
+import { syncBackgroundKeepAlive } from '@/playback/backgroundKeepAlive';
 import { iframePlayer } from '@/playback/iframePlayer';
 import type { LoadedTrack, StreamStats, YouTubeEngine } from '@/playback/youtube/engine';
 import type { AutomixGraph, AutoDJSnapshot } from '@/playback/automix';
@@ -736,11 +737,13 @@ function ensureIframeCallbacks() {
       const state = usePlayer.getState();
       if (state.playbackMode !== 'iframe') return;
       if (s === 'ended') {
+        syncBackgroundKeepAlive(false);
         endedListeners.forEach((listener) => listener());
         void advance(true).then(intent);
         return;
       }
       if (s === 'error') {
+        syncBackgroundKeepAlive(false);
         usePlayer.setState({ status: 'error', error: 'Track unavailable for playback' });
         if (iframeAutoAdvance && planNext(true)) {
           const token = loadToken;
@@ -750,10 +753,12 @@ function ensureIframeCallbacks() {
         }
         return;
       }
+      syncBackgroundKeepAlive(s === 'playing' || s === 'buffering');
       usePlayer.setState({ status: s, error: null });
       if ('mediaSession' in navigator && (s === 'playing' || s === 'paused')) {
         navigator.mediaSession.playbackState = s;
       }
+      if (s === 'playing') updatePositionState();
     },
     onDuration(durationSec) {
       usePlayer.setState((s) =>
@@ -761,9 +766,11 @@ function ensureIframeCallbacks() {
           ? { nowPlaying: { ...s.nowPlaying, durationSec } }
           : s,
       );
+      updatePositionState();
     },
     onSeeked() {
       emitPlayheadSeek();
+      updatePositionState();
     },
   });
 }
@@ -791,6 +798,7 @@ async function startAt(at: number, { startSec = 0, auto = false, autoplay = true
   cancelCrossfade();
   const token = ++loadToken;
   iframePlayer.stop();
+  syncBackgroundKeepAlive(false);
 
   usePlayer.setState({ index: at, nowPlaying: hintOf(entry.track), playbackMode: 'audio', status: 'loading', error: null });
   updateMediaSession(usePlayer.getState().nowPlaying);
@@ -1180,26 +1188,34 @@ function updateMediaSession(track: NowPlaying | null) {
   const player = () => usePlayer.getState();
   // Through the store, so a party hears about them like any other press.
   // A loop mix holds the elements paused while it plays: that's playing, for the keys.
-  const sounding = () => graph?.dj.loopMixing || getAudio()?.paused === false;
+  const sounding = () => {
+    const s = player();
+    if (s.playbackMode === 'iframe') return s.status === 'playing' || s.status === 'buffering';
+    return graph?.dj.loopMixing || getAudio()?.paused === false;
+  };
   handle('play', () => !sounding() && player().togglePlay());
   handle('pause', () => sounding() && player().togglePlay());
   handle('seekto', (details) => {
     if (details.seekTime !== undefined) player().seek(details.seekTime);
   });
-  handle('seekbackward', (details) => player().seek((getAudio()?.currentTime ?? 0) - (details.seekOffset ?? 10)));
-  handle('seekforward', (details) => player().seek((getAudio()?.currentTime ?? 0) + (details.seekOffset ?? 10)));
+  handle('seekbackward', (details) => player().seek((getPlayhead()?.sec ?? 0) - (details.seekOffset ?? 10)));
+  handle('seekforward', (details) => player().seek((getPlayhead()?.sec ?? 0) + (details.seekOffset ?? 10)));
   handle('previoustrack', () => player().previous());
   handle('nexttrack', () => player().next());
 }
 
 function updatePositionState() {
-  const audio = getAudio();
-  if (!audio || !('mediaSession' in navigator) || !Number.isFinite(audio.duration) || audio.duration <= 0) return;
+  if (!('mediaSession' in navigator)) return;
+  const duration = getDuration();
+  if (!Number.isFinite(duration) || duration <= 0) return;
+  const playhead = getPlayhead();
+  const position = Math.max(0, Math.min(playhead?.sec ?? 0, duration));
+  const rate = usePlayer.getState().playbackMode === 'iframe' ? 1 : getAudio()?.playbackRate ?? 1;
   try {
     navigator.mediaSession.setPositionState({
-      duration: audio.duration,
-      playbackRate: audio.playbackRate,
-      position: Math.min(audio.currentTime, audio.duration),
+      duration,
+      playbackRate: rate,
+      position,
     });
   } catch {
     // Position past duration during a seek; the next event corrects it.

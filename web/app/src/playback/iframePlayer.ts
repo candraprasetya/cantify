@@ -94,6 +94,8 @@ class IframePlayerController {
   private currentVideoId: string | null = null;
   private ready = false;
   private pausedState = true;
+  private userPaused = true;
+  private bgResumeAttempts = 0;
   /** High-resolution clock interpolation between YT API samples (~100-250ms). */
   private sampledSec = 0;
   private sampledAtMs = 0;
@@ -126,6 +128,8 @@ class IframePlayerController {
     this.sampledSec = startSec;
     this.sampledAtMs = performance.now();
     this.pausedState = !autoplay;
+    this.userPaused = !autoplay;
+    this.bgResumeAttempts = 0;
     this.durationSec = 0;
 
     if (this.player && this.ready) {
@@ -191,6 +195,7 @@ class IframePlayerController {
             this.sampleFromPlayer();
             if (state === YT.PlayerState.PLAYING) {
               this.pausedState = false;
+              this.bgResumeAttempts = 0;
               const d = this.player?.getDuration() ?? 0;
               if (Number.isFinite(d) && d > 0) {
                 this.durationSec = d;
@@ -198,6 +203,13 @@ class IframePlayerController {
               }
               this.callbacks?.onStatus('playing');
             } else if (state === YT.PlayerState.PAUSED) {
+              if (!this.userPaused && typeof document !== 'undefined' && document.visibilityState === 'hidden' && this.bgResumeAttempts < 2) {
+                this.bgResumeAttempts += 1;
+                setTimeout(() => {
+                  if (!this.userPaused && this.player && this.ready) this.player.playVideo();
+                }, 150);
+                return;
+              }
               this.pausedState = true;
               this.callbacks?.onStatus('paused');
             } else if (state === YT.PlayerState.BUFFERING) {
@@ -250,6 +262,8 @@ class IframePlayerController {
   }
 
   play(): void {
+    this.userPaused = false;
+    this.bgResumeAttempts = 0;
     if (this.pending) this.pending.autoplay = true;
     if (!this.player || !this.ready) return;
     this.pausedState = false;
@@ -259,6 +273,7 @@ class IframePlayerController {
   }
 
   pause(): void {
+    this.userPaused = true;
     if (!this.player || !this.ready) return;
     this.sampleFromPlayer();
     this.pausedState = true;
