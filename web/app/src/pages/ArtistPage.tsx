@@ -28,7 +28,7 @@ function ArtistName({ name, apple }: { name: string; apple: AppleArtistArt | nul
   const logoShown = !!logo && shown === logo;
   return (
     <h1
-      className="type-header-emphasized text-[clamp(34px,5vw,64px)] leading-[1.05] [text-shadow:0_2px_20px_#00000059] data-logo:w-full data-logo:[text-shadow:none]"
+      className="type-header-emphasized text-[clamp(34px,5vw,64px)] leading-[1.05] text-white [text-shadow:0_2px_20px_#00000059] data-logo:w-full data-logo:[text-shadow:none]"
       data-logo={logoShown || undefined}
     >
       {!logoShown && name}
@@ -77,8 +77,8 @@ export default function ArtistPage() {
   const topSongs = { title: `${data.name}: Top Songs`, type: 'artist' as const, id: data.id };
   return (
     <>
-      {/* The hero (report §4): full-bleed, ~1.93:1 of the content column, the name and actions centred near the bottom. */}
-      <header className="relative max-h-[70vh] overflow-hidden">
+      {/* Rounded editorial hero stage aligned with the floating sidebar and content gutter */}
+      <header className="relative mx-(--body-gutter) mt-3 mb-2 max-h-[62vh] overflow-hidden rounded-[28px] border border-divider/60 shadow-[0_18px_48px_rgba(0,0,0,0.12)] max-sm:mx-3 max-sm:mt-0 max-sm:rounded-[22px]">
         <div className="relative w-full">
           <Artwork src={data.heroImage} displayWidth={1200} aspect={1165 / 604} eager />
           {/* Apple's photograph fades in over YouTube's once it arrives. */}
@@ -93,14 +93,14 @@ export default function ArtistPage() {
             />
           )}
         </div>
-        {/* The image melts into the page at the bottom (Apple's masked blur frame), into Apple's colour when the page is tinted with it. */}
+        {/* Cinematic bottom scrim for crisp white typography over the hero card */}
         <div
-          className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,transparent_45%,color-mix(in_srgb,var(--page-tint,var(--pageBG))_70%,transparent)_80%,var(--page-tint,var(--pageBG))_100%)]"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent"
           aria-hidden="true"
         />
         <div className="absolute inset-x-0 bottom-6 flex flex-col items-center gap-1.5 px-(--body-gutter) text-center">
           <ArtistName name={data.name} apple={apple} />
-          {data.audience && <p className="type-callout-emphasized text-secondary">{data.audience}</p>}
+          {data.audience && <p className="type-callout-emphasized text-white/80">{data.audience}</p>}
           <button
             // The 56px key-colour play button.
             className="mt-2.5 grid size-14 place-items-center rounded-full bg-(--play-fill,var(--keyColorBG)) text-(--play-glyph,#fff) shadow-[0_2px_6px_-4px_#0006,inset_0_0_2px_#ffffff1a] disabled:opacity-40 enabled:hover:scale-[1.04]"
