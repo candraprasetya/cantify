@@ -39,7 +39,12 @@ export function PlaylistThumb({ tracks, size = 44 }: { tracks: Track[]; size?: n
     );
   }
   if (arts.length >= 1) {
-    return <Artwork src={arts[0]!} displayWidth={size} radius="7px" />;
+    const radius = size >= 120 ? '16px' : '7px';
+    return (
+      <div className="relative shrink-0 overflow-hidden" style={{ width: size, height: size, maxWidth: '100%', maxHeight: '100%', borderRadius: radius }}>
+        <Artwork src={arts[0]!} displayWidth={size} radius={radius} />
+      </div>
+    );
   }
   return (
     <div

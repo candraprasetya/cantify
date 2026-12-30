@@ -12,6 +12,8 @@ import { playList, shuffleList } from '@/components/music/play';
 import { EmptyState } from '@/components/music/States';
 import { useDragReorder } from '@/components/useDragReorder';
 import type { Track } from '@/data/music/types';
+import { useArtworkColor } from '@/lib/artworkColor';
+import { usePageTint } from '@/lib/usePageTint';
 import { PlaylistThumb } from '@/shell/PlaylistPanel';
 import { usePlayer } from '@/state/player';
 import { useLocalPlaylists, type LocalPlaylist } from '@/state/playlists';
@@ -262,11 +264,16 @@ function AllLocalPlaylists() {
 
 function PlaylistBody({ playlist }: { playlist: LocalPlaylist }) {
   const navigate = useNavigate();
+  const nowPlaying = usePlayer((s) => s.nowPlaying);
+  const currentEntry = usePlayer((s) => s.queue[s.index]?.track);
+  const addTracks = useLocalPlaylists((s) => s.addTracksToPlaylist);
   const renamePlaylist = useLocalPlaylists((s) => s.renamePlaylist);
   const deletePlaylist = useLocalPlaylists((s) => s.deletePlaylist);
   const moveTrack = useLocalPlaylists((s) => s.moveTrackInPlaylist);
   const [editing, setEditing] = useState(false);
   const [draftTitle, setDraftTitle] = useState(playlist.title);
+
+  usePageTint(useArtworkColor(playlist.tracks[0]?.thumbnail ?? null));
 
   const handleMove = useCallback((from: number, to: number) => moveTrack(playlist.id, from, to), [playlist.id, moveTrack]);
   const { drag, registerRow, startDrag, rowStyle } = useDragReorder({
@@ -277,6 +284,25 @@ function PlaylistBody({ playlist }: { playlist: LocalPlaylist }) {
   const context = { source: { title: playlist.title, type: 'playlist' as const, id: `local:${playlist.id}` } };
   const totalSec = playlist.tracks.reduce((acc, t) => acc + (t.durationSec ?? 0), 0);
   const mins = Math.round(totalSec / 60);
+  const leadArt = playlist.tracks[0]?.thumbnail ?? null;
+
+  const currentTrack: Track | null =
+    currentEntry && currentEntry.videoId === nowPlaying?.videoId
+      ? currentEntry
+      : nowPlaying
+        ? {
+            videoId: nowPlaying.videoId,
+            title: nowPlaying.title,
+            artists: nowPlaying.artist ? [{ name: nowPlaying.artist, id: null }] : [],
+            album: null,
+            durationSec: nowPlaying.durationSec || null,
+            explicit: false,
+            thumbnail: nowPlaying.artworkUrl,
+            index: null,
+            plays: null,
+          }
+        : null;
+  const alreadyHasCurrent = currentTrack ? playlist.tracks.some((t) => t.videoId === currentTrack.videoId) : false;
 
   const saveRename = (e: FormEvent) => {
     e.preventDefault();
@@ -286,11 +312,19 @@ function PlaylistBody({ playlist }: { playlist: LocalPlaylist }) {
 
   return (
     <>
-      <div className="mx-(--body-gutter) mb-8 flex flex-wrap items-end gap-7 pt-10 max-md:flex-col max-md:items-center max-md:text-center">
-        <PlaylistThumb tracks={playlist.tracks} size={200} />
-        <div className="flex min-w-0 flex-1 flex-col gap-2">
+      <div className="mx-(--body-gutter) mb-9 grid grid-cols-[auto_minmax(0,1fr)] items-end gap-8 pt-10 max-md:grid-cols-1 max-md:justify-items-center max-md:gap-5 max-md:pt-4 max-md:text-center">
+        <div className="relative size-[230px] shrink-0 rounded-[16px] shadow-[0_14px_34px_var(--radiosityShadowColor)] max-lg:size-[200px] max-md:size-[190px]">
+          {leadArt && (
+            <div className="pointer-events-none absolute inset-0 -z-1 scale-90 opacity-35 blur-[24px] saturate-200" aria-hidden="true">
+              <Artwork src={leadArt} displayWidth={80} radius="16px" />
+            </div>
+          )}
+          <PlaylistThumb tracks={playlist.tracks} size={230} />
+        </div>
+
+        <div className="flex min-w-0 flex-col gap-1.5 pb-1 max-md:items-center">
           {editing ? (
-            <form onSubmit={saveRename} className="flex max-w-[420px] items-center gap-2">
+            <form onSubmit={saveRename} className="flex w-full max-w-[420px] items-center gap-2">
               <input
                 type="text"
                 autoFocus
@@ -298,7 +332,7 @@ function PlaylistBody({ playlist }: { playlist: LocalPlaylist }) {
                 onChange={(e) => setDraftTitle(e.target.value)}
                 onBlur={saveRename}
                 aria-label="Playlist title"
-                className="w-full rounded-[10px] border border-key bg-quinary px-3 py-1.5 type-title-1-emphasized text-primary"
+                className="w-full rounded-[12px] border border-key bg-quinary px-3.5 py-1.5 type-title-1-emphasized text-primary"
               />
             </form>
           ) : (
@@ -308,25 +342,36 @@ function PlaylistBody({ playlist }: { playlist: LocalPlaylist }) {
             Local Playlist · {playlist.tracks.length} {playlist.tracks.length === 1 ? 'song' : 'songs'}
             {mins > 0 ? ` · ${mins} min` : ''}
           </p>
-          <div className="mt-2 flex flex-wrap items-center gap-3 max-md:justify-center">
+          <div className="mt-4 flex flex-wrap items-center gap-2.5 max-md:justify-center">
+            <button
+              type="button"
+              className="liquid-press inline-flex h-10 min-w-[128px] items-center justify-center gap-2 rounded-pill bg-key-bg px-5 type-title-3-emphasized text-white shadow-[0_6px_18px_rgba(0,113,227,0.28)] hover:brightness-105 disabled:opacity-40"
+              disabled={playlist.tracks.length === 0}
+              onClick={() => playList(playlist.tracks, 0, context)}
+            >
+              <Play size={16} fill="currentColor" />
+              <span>Play</span>
+            </button>
             <button
               type="button"
               className={detailButton.circle}
               aria-label="Shuffle"
+              title="Shuffle"
               disabled={playlist.tracks.length === 0}
               onClick={() => shuffleList(playlist.tracks, context)}
             >
-              <Shuffle size={18} strokeWidth={2.2} />
+              <Shuffle size={17} strokeWidth={2.2} />
             </button>
-            <button
-              type="button"
-              className={detailButton.pill}
-              disabled={playlist.tracks.length === 0}
-              onClick={() => playList(playlist.tracks, 0, context)}
-            >
-              <Play size={17} fill="currentColor" />
-              <span>Play</span>
-            </button>
+            {currentTrack && !alreadyHasCurrent && (
+              <button
+                type="button"
+                onClick={() => addTracks(playlist.id, [currentTrack])}
+                className="liquid-press inline-flex h-9 items-center gap-1.5 rounded-pill border border-divider bg-quinary px-3.5 type-callout-emphasized text-primary hover:bg-quaternary"
+              >
+                <Plus size={14} className="text-key" />
+                <span className="max-w-[180px] truncate">Add “{currentTrack.title}”</span>
+              </button>
+            )}
             <button
               type="button"
               className={detailButton.circle}
@@ -337,7 +382,7 @@ function PlaylistBody({ playlist }: { playlist: LocalPlaylist }) {
                 setEditing(true);
               }}
             >
-              <Pencil size={16} />
+              <Pencil size={15} />
             </button>
             <button
               type="button"
@@ -349,7 +394,7 @@ function PlaylistBody({ playlist }: { playlist: LocalPlaylist }) {
                 navigate('/playlists');
               }}
             >
-              <Trash2 size={16} />
+              <Trash2 size={15} />
             </button>
           </div>
         </div>
@@ -359,8 +404,12 @@ function PlaylistBody({ playlist }: { playlist: LocalPlaylist }) {
         <EmptyState title="This playlist is empty" detail="Use ⋯ → Add to Playlist on any song to add tracks, then drag the grip icon to reorder." />
       ) : (
         <div className="mx-(--body-gutter)">
-          <div className="mb-2 flex items-center justify-between px-2 type-callout text-tertiary">
-            <span>Drag the grip handle to reorder tracks</span>
+          <div className="mb-1.5 grid h-8 grid-cols-[24px_minmax(0,36fr)_minmax(0,25fr)_minmax(0,25fr)_90px] items-center gap-x-2 border-b border-divider px-2 type-callout-emphasized text-secondary max-md:hidden">
+            <span />
+            <span className="ps-1">Song</span>
+            <span>Artist</span>
+            <span>Album</span>
+            <span className="pe-2 text-right">Time</span>
           </div>
           {playlist.tracks.map((track, at) => (
             <LocalPlaylistRow
