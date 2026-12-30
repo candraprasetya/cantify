@@ -1,4 +1,4 @@
-import { ListMusic, Loader2, Mic2 } from 'lucide-react';
+import { Loader2, Mic2 } from 'lucide-react';
 import { useState } from 'react';
 import { useKaraoke, MAX_PITCH, MIN_PITCH, pitchLabel } from '@/playback/karaoke';
 import {
@@ -13,7 +13,6 @@ import {
   ShuffleIcon,
   UpNextIcon,
 } from '@/components/icons/Transport';
-import { FavoriteButton } from '@/components/music/FavoriteButton';
 import { TrackMenu } from '@/components/music/TrackMenu';
 import { usePlayer } from '@/state/player';
 import { useUi } from '@/state/ui';
@@ -33,7 +32,6 @@ export function PlayerBar() {
   const sidePanel = useUi((s) => s.sidePanel);
   const toggleSidePanel = useUi((s) => s.toggleSidePanel);
   const hasTrack = usePlayer((s) => s.nowPlaying !== null);
-  const videoId = usePlayer((s) => s.nowPlaying?.videoId ?? null);
   // The queue's entry for what's playing: the track menu needs the full track.
   const track = usePlayer((s) => {
     const entry = s.queue[s.index]?.track;
@@ -61,7 +59,7 @@ export function PlayerBar() {
       data-panel-open={sidePanel !== null}
     >
       <div
-        className="liquid-glass app-intro-pill player-pill-playing group/pill pointer-events-auto relative grid h-(--player-pill-height) w-[min(680px,100%)] grid-cols-[184px_minmax(180px,439px)_minmax(57px,auto)] items-center rounded-pill px-5 transition-[transform,box-shadow,background-color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5"
+        className="liquid-glass app-intro-pill player-pill-playing group/pill pointer-events-auto relative grid h-(--player-pill-height) w-[min(680px,100%)] grid-cols-[172px_minmax(220px,1fr)_auto] items-center rounded-pill px-5 transition-[transform,box-shadow,background-color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5"
         data-playing={playing || undefined}
         data-loading={loading || undefined}
         role="region"
@@ -118,7 +116,6 @@ export function PlayerBar() {
             if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setVolumeOpen(false);
           }}
         >
-          <FavoriteButton videoId={videoId} className={fading} />
           {track && <TrackMenu track={track} className={fading} placement="above-end" />}
           {/* Karaoke & Pitch / Transpose popover */}
           <div className="relative">
@@ -186,15 +183,6 @@ export function PlayerBar() {
           {/* Always here: the panel itself says whether this track has lyrics, and from where. */}
           <button className={fading} aria-label="Lyrics" title="Lyrics" aria-pressed={sidePanel === 'lyrics'} onClick={() => toggleSidePanel('lyrics')}>
             {sidePanel === 'lyrics' ? <LyricsActiveIcon size={18} /> : <LyricsIcon size={18} />}
-          </button>
-          <button
-            className={fading}
-            aria-label="Playlists"
-            title="Playlists"
-            aria-pressed={sidePanel === 'playlists'}
-            onClick={() => toggleSidePanel('playlists')}
-          >
-            <ListMusic size={17} strokeWidth={2} />
           </button>
           <button
             className={fading}
