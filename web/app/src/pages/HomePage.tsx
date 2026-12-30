@@ -14,14 +14,6 @@ const RECENT_TITLE = 'Recently Played';
 const RECENT_LIMIT = 20;
 const RECENT_SOURCE = { title: RECENT_TITLE, type: 'home' as const };
 
-type SearchMode = 'songs' | 'spotify' | 'lyrics';
-
-const MODES: { id: SearchMode; label: string; placeholder: string }[] = [
-  { id: 'songs', label: 'YouTube Music', placeholder: 'Search songs, artists, albums, or paste a link…' },
-  { id: 'spotify', label: 'Spotify', placeholder: 'Search your Spotify playlists and tracks…' },
-  { id: 'lyrics', label: 'Synced Lyrics', placeholder: 'Find a track to view word-synced lyrics…' },
-];
-
 const CAPABILITIES = [
   {
     title: 'Browser Extension Bridge',
@@ -56,17 +48,11 @@ function DeepSeekHero() {
   const navigate = useNavigate();
   const extension = useExtension();
   const [query, setQuery] = useState('');
-  const [mode, setMode] = useState<SearchMode>('songs');
-  const activeMode = MODES.find((m) => m.id === mode) ?? MODES[0]!;
   const extReady = extension.state === 'present';
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
     const q = query.trim();
-    if (mode === 'spotify') {
-      navigate(q ? `/search?q=${encodeURIComponent(q)}` : '/spotify');
-      return;
-    }
     navigate(q ? `/search?q=${encodeURIComponent(q)}` : '/search');
   };
 
@@ -85,46 +71,27 @@ function DeepSeekHero() {
           A quiet studio player for YouTube Music, Spotify playlists, and word-synced lyrics.
         </p>
 
-        {/* DeepSeek Frosted Prompt Card */}
+        {/* Frosted Search Bar */}
         <form
           onSubmit={onSubmit}
-          className="hero-stagger-3 deepseek-prompt-card mt-8 w-full rounded-[24px] p-3 text-left transition-shadow focus-within:ring-2 focus-within:ring-(--keyColor-focus-color)"
+          className="hero-stagger-3 deepseek-prompt-card mt-8 flex w-full max-w-[680px] items-center gap-2 rounded-pill p-2 pl-4 text-left transition-shadow focus-within:ring-2 focus-within:ring-(--keyColor-focus-color)"
         >
-          <div className="flex items-start gap-2 px-2 pt-1 pb-3">
-            <Search size={18} className="mt-1 shrink-0 text-tertiary" />
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={activeMode.placeholder}
-              aria-label="Search music"
-              className="w-full border-0 bg-transparent text-[16px] leading-[24px] text-primary outline-none placeholder:text-tertiary focus:outline-none focus:ring-0"
-            />
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-            <div className="flex flex-wrap items-center gap-2">
-              {MODES.map((m) => (
-                <button
-                  key={m.id}
-                  type="button"
-                  data-active={mode === m.id}
-                  onClick={() => setMode(m.id)}
-                  className="deepseek-chip inline-flex h-[34px] items-center rounded-[18px] px-3 text-[13px] font-medium transition-colors"
-                >
-                  {m.label}
-                </button>
-              ))}
-            </div>
-
-            <button
-              type="submit"
-              aria-label="Search"
-              className="grid size-9 place-items-center rounded-full bg-key-bg text-white transition-transform hover:scale-[1.03] active:scale-[0.97]"
-            >
-              <ArrowUp size={18} strokeWidth={2.2} />
-            </button>
-          </div>
+          <Search size={18} className="shrink-0 text-tertiary" />
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search songs, artists, albums, or paste a link…"
+            aria-label="Search music"
+            className="min-w-0 flex-1 border-0 bg-transparent py-1.5 text-[16px] leading-[24px] text-primary outline-none placeholder:text-tertiary focus:outline-none focus:ring-0"
+          />
+          <button
+            type="submit"
+            aria-label="Search"
+            className="grid size-10 shrink-0 place-items-center rounded-full bg-key-bg text-white transition-transform hover:scale-[1.03] active:scale-[0.97]"
+          >
+            <ArrowUp size={18} strokeWidth={2.2} />
+          </button>
         </form>
 
         {/* Three DeepSeek Glass Pills */}
