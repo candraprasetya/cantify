@@ -1,6 +1,8 @@
 import { useSearchParams } from 'react-router';
 import { PrefetchLink } from '@/components/PrefetchLink';
+import { PauseIcon, PlayIcon } from '@/components/icons/Transport';
 import { Artwork } from '@/components/music/Artwork';
+import { usePlayer } from '@/state/player';
 import { CategoryTiles } from '@/components/music/CategoryTiles';
 import { hrefFor } from '@/components/music/links';
 import { playTrack, toTrack } from '@/components/music/play';
@@ -45,23 +47,41 @@ const topGrid =
 // The card is a relative box and the play/link layer fills it: a playable
 // item's track menu is a sibling over the card's bottom-right corner, because a
 // button can't be nested inside the card's own link or button.
-const topCard = 'group/top relative rounded-[8px] bg-quinary hover:bg-quaternary';
+const topCard =
+  'group/top relative rounded-[18px] bg-quinary transition-[background-color,box-shadow,transform] duration-200 hover:bg-quaternary hover:shadow-[0_6px_20px_rgba(21,36,67,0.06)]';
 const top =
-  'grid min-h-[118px] w-full grid-cols-[90px_minmax(0,1fr)] items-center gap-x-3.5 px-3 py-3.5 text-left';
+  'grid min-h-[118px] w-full grid-cols-[90px_minmax(0,1fr)] items-center gap-x-3.5 px-3.5 py-3.5 text-left';
 const topMenu =
-  'absolute right-2 bottom-2 z-3 grid size-7 place-items-center rounded-full text-key opacity-0 transition-opacity duration-100 ease-in group-hover/top:opacity-100 focus-visible:opacity-100 hover:bg-quinary data-open:opacity-100';
+  'absolute right-2.5 bottom-2.5 z-3 grid size-7 place-items-center rounded-full text-key opacity-0 transition-opacity duration-150 ease-in group-hover/top:opacity-100 focus-visible:opacity-100 hover:bg-quinary data-open:opacity-100';
 const topText = 'flex min-w-0 flex-col gap-0.5';
 
 function TopResult({ item }: { item: MusicItem }) {
   const href = hrefFor(item);
   const playable = item.kind === 'song' || item.kind === 'video';
+  const current = usePlayer((s) => playable && s.nowPlaying?.videoId === item.id);
+  const playing = usePlayer((s) => current && (s.status === 'playing' || s.status === 'buffering'));
+  const togglePlay = usePlayer((s) => s.togglePlay);
+  const onPlay = () => (current ? togglePlay() : playTrack(item));
+
   const body = (
     <>
-      <div className="w-[90px]">
-        <Artwork src={item.thumbnail} displayWidth={90} radius={item.kind === 'artist' ? '50%' : 'var(--radius-artwork-small)'} />
+      <div className="relative w-[90px] shrink-0">
+        <Artwork src={item.thumbnail} displayWidth={90} radius={item.kind === 'artist' ? '50%' : '12px'} />
+        {playable && (
+          <span
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-0 grid place-items-center rounded-[12px] bg-black/35 transition-opacity duration-200 ${
+              current ? 'opacity-100' : 'opacity-0 group-hover/top:opacity-100 group-focus-within/top:opacity-100'
+            }`}
+          >
+            <span className="grid size-10 place-items-center rounded-full bg-key-bg text-white shadow-md transition-transform duration-200 group-hover/top:scale-105">
+              {playing ? <PauseIcon size={18} /> : <PlayIcon size={18} className="translate-x-[1px]" />}
+            </span>
+          </span>
+        )}
       </div>
       <div className={playable ? `${topText} pr-9` : topText}>
-        <span className="line-clamp-2 type-title-3">{item.title}</span>
+        <span className={`line-clamp-2 type-title-3 ${current ? 'text-key' : ''}`}>{item.title}</span>
         <span className="truncate type-callout text-secondary">
           {[KIND_LABEL[item.kind], item.kind === 'artist' ? null : item.artists.map((a) => a.name).join(', ')].filter(Boolean).join(' · ')}
         </span>
@@ -75,7 +95,7 @@ function TopResult({ item }: { item: MusicItem }) {
           {body}
         </PrefetchLink>
       ) : (
-        <button className={top} onClick={() => playTrack(item)}>
+        <button className={top} onClick={onPlay} aria-label={playing ? `Pause ${item.title}` : `Play ${item.title}`}>
           {body}
         </button>
       )}
@@ -93,7 +113,7 @@ function ResultsSkeleton() {
       <div className={topGrid} aria-hidden="true">
         {Array.from({ length: 6 }, (_, i) => (
           <div key={i} className={`${topCard} ${top}`}>
-            <SkeletonBlock width={90} height={90} radius="var(--radius-artwork-small)" />
+            <SkeletonBlock width={90} height={90} radius="12px" />
             <div className={topText}>
               <SkeletonLine lineHeight={20} fontSize={15} width="70%" />
               <SkeletonLine lineHeight={15} fontSize={12} width="40%" />
