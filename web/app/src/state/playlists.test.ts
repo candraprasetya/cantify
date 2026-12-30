@@ -37,7 +37,7 @@ describe('local playlists store', () => {
     const addedDup = useLocalPlaylists.getState().addTracksToPlaylist(created.id, [t2]);
     expect(addedDup).toBe(0);
 
-    const stored = JSON.parse(localStorage.getItem('cansic:playlists') ?? '[]');
+    const stored = JSON.parse(localStorage.getItem('cantify:playlists') ?? '[]');
     expect(stored).toHaveLength(1);
     expect(stored[0].tracks.map((t: Track) => t.videoId)).toEqual(['v1', 'v2']);
   });

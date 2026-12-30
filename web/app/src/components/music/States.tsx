@@ -12,7 +12,7 @@ export const stateStyles = {
 export function NeedsExtension({ what = 'YouTube Music' }: { what?: string }) {
   return (
     <div className={stateStyles.state}>
-      <p className={stateStyles.title}>Browse {what} with the Cansic extension</p>
+      <p className={stateStyles.title}>Browse {what} with the Cantify extension</p>
       <p className={stateStyles.detail}>
         The extension connects this page to {what} directly from your browser. Synced lyrics work without it.
       </p>

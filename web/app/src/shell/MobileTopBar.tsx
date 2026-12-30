@@ -15,9 +15,9 @@ export function MobileTopBar() {
       >
         <Menu size={20} strokeWidth={2} />
       </button>
-      <PrefetchLink to="/home" className="liquid-press inline-flex items-center gap-2 justify-self-center font-[Montserrat,DM_Sans,sans-serif] text-[17px] leading-[22px] font-medium tracking-[-0.02em]" aria-label="Cansic, Home">
+      <PrefetchLink to="/home" className="liquid-press inline-flex items-center gap-2 justify-self-center font-[Montserrat,DM_Sans,sans-serif] text-[17px] leading-[22px] font-medium tracking-[-0.02em]" aria-label="Cantify, Home">
         <LogoMark size={20} className="text-key" />
-        <span>Cansic</span>
+        <span>Cantify</span>
       </PrefetchLink>
       <PrefetchLink
         to="/search"

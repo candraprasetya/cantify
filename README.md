@@ -2,9 +2,9 @@
 
 <br/>
 
-<img src="Logo.png" alt="Cansic logo" width="160" />
+<img src="Logo.png" alt="Cantify logo" width="160" />
 
-# Cansic
+# Cantify
 
 ### Studio Music Player — Web, Extension, Android, TV & Wear OS
 
@@ -12,7 +12,7 @@
 
 <br/>
 
-[![License](https://img.shields.io/github/license/candraprasetya/cansic?style=for-the-badge&labelColor=0d1117)](https://github.com/candraprasetya/cansic/blob/candraprasetya/LICENSE)
+[![License](https://img.shields.io/github/license/candraprasetya/cantify?style=for-the-badge&labelColor=0d1117)](https://github.com/candraprasetya/cantify/blob/candraprasetya/LICENSE)
 [![Web Stack](https://img.shields.io/badge/Web-React_19_%7C_Vite_%7C_TS-18181b?style=for-the-badge&labelColor=0d1117)](web/)
 [![Mobile Stack](https://img.shields.io/badge/Mobile-Kotlin_%7C_Compose-18181b?style=for-the-badge&labelColor=0d1117)](app/)
 
@@ -23,12 +23,12 @@
 </div>
 
 > [!IMPORTANT]
-> Cansic is an independent project and is not affiliated with, endorsed by, or connected to YouTube, Google, or Spotify in any way. Use it at your own discretion.
+> Cantify is an independent project and is not affiliated with, endorsed by, or connected to YouTube, Google, or Spotify in any way. Use it at your own discretion.
 
 ---
 
 <div align="center">
-<img src="Banner.png" alt="Cansic banner" width="100%" />
+<img src="Banner.png" alt="Cantify banner" width="100%" />
 </div>
 
 ## Features
@@ -126,7 +126,7 @@ The web app is configured for **Vercel** via [`web/vercel.json`](web/vercel.json
 
 ## Credits & Upstream
 
-Cansic is forked from and keeps upstream compatibility with [**TeamBitChord/BitChord**](https://github.com/TeamBitChord/BitChord).  
+Cantify is forked from and keeps upstream compatibility with [**TeamBitChord/BitChord**](https://github.com/TeamBitChord/BitChord).  
 Lyrics and audio tooling credits include [am-lyrics](https://github.com/binimum/am-lyrics), [BetterLyrics](https://github.com/better-lyrics/better-lyrics), [LyricsPlus](https://github.com/ibratabian17/YouLyPlus), [SimpMusic](https://github.com/maxrave-dev/SimpMusic), [LRCLIB](https://lrclib.net), and [Signalsmith Stretch](https://signalsmith-audio.co.uk/code/stretch/).
 
 Additional project docs: [Contributing](CONTRIBUTING.md) · [Code of Conduct](CODE_OF_CONDUCT.md) · [Security](SECURITY.md) · [Maintainers](MAINTAINERS.md) · [Additional Docs](ADDITIONAL.md)
@@ -135,6 +135,6 @@ Additional project docs: [Contributing](CONTRIBUTING.md) · [Code of Conduct](CO
 
 ## Disclaimer & License
 
-- **No Media Hosting:** Cansic does not host, upload, or store copyrighted media files. It streams directly from user-authenticated or public-facing endpoints and local storage.
+- **No Media Hosting:** Cantify does not host, upload, or store copyrighted media files. It streams directly from user-authenticated or public-facing endpoints and local storage.
 - **Fair Use:** Provided for personal and educational use. Users are responsible for complying with applicable copyright laws and third-party Terms of Service.
 - **License:** Licensed under the **GNU General Public License v3.0 (GPLv3)**. See [`LICENSE`](LICENSE) for full terms.

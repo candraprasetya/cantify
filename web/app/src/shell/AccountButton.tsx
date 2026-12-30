@@ -120,7 +120,7 @@ export function AccountButton() {
               connect.mutate(false);
             }}
           >
-            Disconnect from Cansic
+            Disconnect from Cantify
           </MenuItem>
         </Menu>
       )}

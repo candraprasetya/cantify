@@ -4,7 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig, loadEnv, type Plugin } from 'vite';
 
-/** Serves `/api/yt` during local Vite dev so Cansic works without the browser extension. */
+/** Serves `/api/yt` during local Vite dev so Cantify works without the browser extension. */
 function devYtProxy(): Plugin {
   return {
     name: 'dev-yt-proxy',

@@ -1,6 +1,6 @@
 {
-  "name": "Cansic",
-  "short_name": "Cansic",
+  "name": "Cantify",
+  "short_name": "Cantify",
   "description": "Studio music player for YouTube Music, Spotify playlists, and synced lyrics.",
   "start_url": "/home",
   "display": "standalone",

@@ -3,7 +3,7 @@ import { create } from 'zustand';
 export type SidePanel = 'up-next' | 'lyrics' | 'playlists' | null;
 export type ThemePreference = 'system' | 'light' | 'dark';
 
-const THEME_KEY = 'cansic:theme';
+const THEME_KEY = 'cantify:theme';
 
 function readTheme(): ThemePreference {
   const saved = localStorage.getItem(THEME_KEY);

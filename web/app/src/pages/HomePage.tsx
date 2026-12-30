@@ -75,7 +75,7 @@ function DeepSeekHero() {
       <div className="mx-auto flex max-w-[880px] flex-col items-center text-center">
         <div className="mb-4 inline-flex items-center gap-1.5 type-callout text-tertiary">
           <Sparkles size={13} className="text-key" />
-          <span>{extReady ? 'Cansic Extension connected · Studio Audio' : 'Inspired by BitChord · Instant Playback & Synced Lyrics'}</span>
+          <span>{extReady ? 'Cantify Extension connected · Studio Audio' : 'Inspired by BitChord · Instant Playback & Synced Lyrics'}</span>
         </div>
 
         <h1 className="deepseek-headline text-[44px] leading-[1.2] font-normal tracking-[-0.02em] max-sm:text-[32px]">
@@ -165,7 +165,7 @@ function ExtensionSetupGrid() {
             Ready in one minute
           </h2>
           <p className="mt-1 type-body text-secondary">
-            Install the Cansic browser extension to unlock YouTube Music playback, Spotify playlists, and Discord status.
+            Install the Cantify browser extension to unlock YouTube Music playback, Spotify playlists, and Discord status.
           </p>
         </div>
         <PrefetchLink

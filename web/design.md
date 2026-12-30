@@ -1,11 +1,11 @@
-# Cansic Design System (`design.md`)
+# Cantify Design System (`design.md`)
 
 > Rebranded and revamped from BitChord (GPLv3).  
 > Color, typography, and surface system adapted from the DeepSeek DESIGN.md specification.
 
 ## 1. Design Direction
 
-- **Product:** Cansic — a calm, focused web music player connecting YouTube Music, Spotify playlists, synced lyrics, and Discord presence.
+- **Product:** Cantify — a calm, focused web music player connecting YouTube Music, Spotify playlists, synced lyrics, and Discord presence.
 - **Character:** Quiet, geometric, research-lab clarity.
 - **Palette & Polarity:**
   - **Light Mode:** Warm off-white canvas (`#f9f8f8`), crisp white cards (`#ffffff`), frosted sky-blue glass (`#ebf2f9`), deep navy headlines (`#152443`), and **Cobalt Blue** (`#4176e6`) reserved for primary actions, active navigation, and logo accents.

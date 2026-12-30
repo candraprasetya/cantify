@@ -111,7 +111,7 @@ export default function SettingsPage() {
           <LinkRow
             to="/extension"
             icon={<Glyph Icon={MdOutlineExtension} color="#636366" />}
-            title="Cansic Extension"
+            title="Cantify Extension"
             value={present ? `v${extension.extension.info.version}` : 'Not installed'}
           />
         </section>
@@ -120,7 +120,7 @@ export default function SettingsPage() {
             label="Share Listening Activity to YouTube"
             detail={
               present && !extension.extension.info.capabilities.includes('yt.stats')
-                ? 'Update the Cansic extension to share: this version can’t send plays to YouTube.'
+                ? 'Update the Cantify extension to share: this version can’t send plays to YouTube.'
                 : 'Songs you play here go to your YouTube Music history and shape its recommendations.'
             }
             checked={shareHistory}
@@ -327,7 +327,7 @@ export default function SettingsPage() {
           Theme override applies immediately. Resetting local preferences clears cached playback settings without signing out of your browser accounts.
         </p>
 
-        <h2 className={settingsUi.sectionHeader}>About Cansic</h2>
+        <h2 className={settingsUi.sectionHeader}>About Cantify</h2>
         <section className={settingsUi.group}>
           <div className={settingsUi.integrationPlain}>
             <span className={settingsUi.integrationName}>Inspired by BitChord</span>
@@ -341,14 +341,14 @@ export default function SettingsPage() {
             </a>
           </div>
           <div className={settingsUi.integrationPlain}>
-            <span className={settingsUi.integrationName}>Cansic Source (GPLv3)</span>
+            <span className={settingsUi.integrationName}>Cantify Source (GPLv3)</span>
             <a
               className="type-callout text-key hover:underline"
-              href="https://github.com/candraprasetya/cansic/tree/candraprasetya"
+              href="https://github.com/candraprasetya/cantify/tree/candraprasetya"
               target="_blank"
               rel="noreferrer"
             >
-              github.com/candraprasetya/cansic
+              github.com/candraprasetya/cantify
             </a>
           </div>
           <div className={settingsUi.integrationPlain}>
@@ -357,9 +357,9 @@ export default function SettingsPage() {
           </div>
         </section>
         <p className={settingsUi.footer}>
-          Cansic is open-source software licensed under GNU GPLv3, rebranded and redesigned from BitChord. Your playback preferences stay
+          Cantify is open-source software licensed under GNU GPLv3, rebranded and redesigned from BitChord. Your playback preferences stay
           locally in your browser; when using the browser extension, session tokens never leave your device except to communicate directly
-          with YouTube Music, Spotify, or Discord. Cansic does not collect, track, or sell personal user data, and is not affiliated with
+          with YouTube Music, Spotify, or Discord. Cantify does not collect, track, or sell personal user data, and is not affiliated with
           YouTube, Google, Spotify, Apple, or Discord.
         </p>
       </div>

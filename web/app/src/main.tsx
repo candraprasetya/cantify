@@ -7,8 +7,8 @@ import { routes } from '@/routes';
 import '@/styles/global.css';
 
 window.addEventListener('vite:preloadError', () => {
-  if (sessionStorage.getItem('cansic:chunk-reloaded')) return;
-  sessionStorage.setItem('cansic:chunk-reloaded', '1');
+  if (sessionStorage.getItem('cantify:chunk-reloaded')) return;
+  sessionStorage.setItem('cantify:chunk-reloaded', '1');
   window.location.reload();
 });
 

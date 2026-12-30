@@ -10,7 +10,7 @@ export interface LocalPlaylist {
   updatedAt: number;
 }
 
-const STORAGE_KEY = 'cansic:playlists';
+const STORAGE_KEY = 'cantify:playlists';
 
 function generateId(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {

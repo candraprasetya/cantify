@@ -1,12 +1,12 @@
 <svg width="1024" height="1024" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <linearGradient id="g-cansic" x1="0" y1="0" x2="256" y2="256" gradientUnits="userSpaceOnUse">
+    <linearGradient id="g-cantify" x1="0" y1="0" x2="256" y2="256" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#2997FF" />
       <stop offset="55%" stop-color="#0071E3" />
       <stop offset="100%" stop-color="#004494" />
     </linearGradient>
   </defs>
-  <rect width="256" height="256" rx="56" fill="url(#g-cansic)" />
+  <rect width="256" height="256" rx="56" fill="url(#g-cantify)" />
   <g transform="translate(28, 66) scale(1.12)">
     <path d="M 114 16 H 42 A 18 18 0 0 0 24 34 V 67 A 4 4 0 0 0 28 71 H 32 A 4 4 0 0 0 36 67 V 34 A 6 6 0 0 1 42 28 H 108 Z M 84 76 H 14 A 4 4 0 0 0 10 80 A 10 10 0 0 0 20 90 H 77 Z" fill="#FFFFFF" />
     <path d="M 92 86 L 122 26 Q 126 18 134 23 L 166 46 Q 172 51 165 56 L 101 89 Q 90 93 92 86 Z" fill="#FFFFFF" />

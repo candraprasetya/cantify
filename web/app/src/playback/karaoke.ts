@@ -1,8 +1,8 @@
 import { create } from 'zustand';
 import { getAudio } from '@/state/player';
 
-const KARAOKE_KEY = 'cansic:karaoke';
-const PITCH_KEY = 'cansic:pitch';
+const KARAOKE_KEY = 'cantify:karaoke';
+const PITCH_KEY = 'cantify:pitch';
 
 export const MIN_PITCH = -6;
 export const MAX_PITCH = 6;

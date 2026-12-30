@@ -234,9 +234,9 @@ export function Sidebar() {
         aria-label="Main"
       >
         <div className="mt-2 flex h-16 items-center px-5">
-          <PrefetchLink to="/home" className="inline-flex items-center gap-2.5 rounded-full focus-visible:outline-2" aria-label="Cansic, Home" onClick={close}>
+          <PrefetchLink to="/home" className="inline-flex items-center gap-2.5 rounded-full focus-visible:outline-2" aria-label="Cantify, Home" onClick={close}>
             <LogoMark size={24} className="text-key" />
-            <span className="font-[Montserrat,DM_Sans,sans-serif] text-[19px] leading-[24px] font-medium tracking-[-0.02em] text-primary">Cansic</span>
+            <span className="font-[Montserrat,DM_Sans,sans-serif] text-[19px] leading-[24px] font-medium tracking-[-0.02em] text-primary">Cantify</span>
           </PrefetchLink>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-3 [scrollbar-width:none]">
@@ -250,7 +250,7 @@ export function Sidebar() {
             <span className={icon}>
               <MdOutlineExtension size={18} />
             </span>
-            <span className={navLabel}>Cansic Extension</span>
+            <span className={navLabel}>Cantify Extension</span>
             {update.state === 'available' && (
               <span className="ml-auto rounded-[6px] bg-key-bg px-1.5 py-0.5 type-subhead-emphasized text-white" title={`Version ${update.latest.version} is available`}>
                 Update

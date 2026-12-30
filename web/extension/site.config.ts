@@ -1,8 +1,8 @@
 /** The web player's production origin. */
-export const PRODUCTION_ORIGIN = 'https://cansic.vercel.app';
+export const PRODUCTION_ORIGIN = 'https://cantify.vercel.app';
 
 /** Additional preview/pages origin if needed. */
-const PAGES_ORIGIN = 'https://cansic-11gygtsi6-riamakalas-projects.vercel.app';
+const PAGES_ORIGIN = 'https://cantify-11gygtsi6-riamakalas-projects.vercel.app';
 
 /** The Vite dev server (web/app/vite.config.ts pins the port). */
 const DEV_ORIGIN = 'http://localhost:5173';
