@@ -421,8 +421,8 @@ export function DiscoverBrowse({ groups }: { groups: CategoryGroup[] }) {
       {isFeedLoading ? <DiscoverSkeleton /> : <CoverflowHero items={heroItems} />}
 
       {/* Select Categories Pill Strip */}
-      <section aria-label="Select Categories" className="mx-(--body-gutter) mb-7">
-        <div className="mb-3 flex items-center justify-between gap-4">
+      <section aria-label="Select Categories" className="mb-7">
+        <div className="mb-2 flex items-center justify-between gap-4 px-(--body-gutter)">
           <h2 className="type-title-2-emphasized text-primary">Select Categories</h2>
           <ScrollArrows
             label="categories"
@@ -430,14 +430,17 @@ export function DiscoverBrowse({ groups }: { groups: CategoryGroup[] }) {
             onNext={() => scrollRail(pillRailRef, 320)}
           />
         </div>
-        <div ref={pillRailRef} className="no-scrollbar flex items-center gap-2.5 overflow-x-auto py-1">
+        <div
+          ref={pillRailRef}
+          className="no-scrollbar flex items-center gap-2 overflow-x-auto px-(--body-gutter) py-3 scroll-px-(--body-gutter) [mask-image:linear-gradient(to_right,transparent,black_16px,black_calc(100%-16px),transparent)]"
+        >
           <button
             type="button"
             onClick={() => setSelectedTitle('All')}
-            className={`shrink-0 rounded-full px-5 py-2 text-[13px] font-medium whitespace-nowrap transition-all duration-200 active:scale-95 ${
+            className={`inline-flex h-9 shrink-0 items-center rounded-pill border px-4 text-[13px] font-medium whitespace-nowrap transition-all duration-200 active:scale-95 ${
               selectedTitle === 'All'
-                ? 'bg-key-bg text-white shadow-[0_6px_16px_rgba(0,113,227,0.28)]'
-                : 'border border-quaternary bg-quinary/70 text-primary hover:bg-quaternary'
+                ? 'border-transparent bg-key-bg text-white shadow-[0_4px_12px_rgba(0,113,227,0.26)]'
+                : 'border-quaternary bg-quinary/75 text-primary hover:border-tertiary/40 hover:bg-quaternary'
             }`}
           >
             All
@@ -449,10 +452,10 @@ export function DiscoverBrowse({ groups }: { groups: CategoryGroup[] }) {
                 key={cat.title}
                 type="button"
                 onClick={() => setSelectedTitle(cat.title)}
-                className={`shrink-0 rounded-full px-5 py-2 text-[13px] font-medium whitespace-nowrap transition-all duration-200 active:scale-95 ${
+                className={`inline-flex h-9 shrink-0 items-center rounded-pill border px-4 text-[13px] font-medium whitespace-nowrap transition-all duration-200 active:scale-95 ${
                   active
-                    ? 'bg-key-bg text-white shadow-[0_6px_16px_rgba(0,113,227,0.28)]'
-                    : 'border border-quaternary bg-quinary/70 text-primary hover:bg-quaternary'
+                    ? 'border-transparent bg-key-bg text-white shadow-[0_4px_12px_rgba(0,113,227,0.26)]'
+                    : 'border-quaternary bg-quinary/75 text-primary hover:border-tertiary/40 hover:bg-quaternary'
                 }`}
               >
                 {cat.title}
@@ -463,8 +466,8 @@ export function DiscoverBrowse({ groups }: { groups: CategoryGroup[] }) {
       </section>
 
       {/* Popular Songs / Category Shelf */}
-      <section aria-label={activeCategory ? activeCategory.title : 'Popular songs'} className="mx-(--body-gutter)">
-        <div className="mb-3 flex items-center justify-between gap-4">
+      <section aria-label={activeCategory ? activeCategory.title : 'Popular songs'}>
+        <div className="mb-2 flex items-center justify-between gap-4 px-(--body-gutter)">
           <h2 className="type-title-2-emphasized text-primary">{activeCategory ? activeCategory.title : 'Popular songs'}</h2>
           <ScrollArrows
             label="songs"
@@ -473,13 +476,16 @@ export function DiscoverBrowse({ groups }: { groups: CategoryGroup[] }) {
           />
         </div>
         {isFeedLoading ? (
-          <div className="flex gap-4 overflow-hidden">
+          <div className="flex gap-4 overflow-hidden px-(--body-gutter) py-2">
             {Array.from({ length: 6 }, (_, i) => (
               <SkeletonBlock key={i} width={184} height={238} radius="24px" />
             ))}
           </div>
         ) : (
-          <div ref={songsRailRef} className="no-scrollbar flex gap-4 overflow-x-auto py-2">
+          <div
+            ref={songsRailRef}
+            className="no-scrollbar flex gap-4 overflow-x-auto px-(--body-gutter) py-3 scroll-px-(--body-gutter) [mask-image:linear-gradient(to_right,transparent,black_16px,black_calc(100%-16px),transparent)]"
+          >
             {activeItems.map((item, i) => (
               <SongCard key={item.id} item={item} index={i} />
             ))}
