@@ -45,11 +45,11 @@
   --mini-player-height: 52px;
 
   /* ---- Radii ------------------------------------------------------------- */
-  --radius-artwork-small: 5px; /* 40px track rows, horizontal lockups */
-  --radius-artwork-medium: 7px; /* square lockups */
-  --radius-artwork-large: 10px; /* album header, editorial cards */
-  --radius-nav-item: 8px;
-  --radius-track-row: 6px;
+  --radius-artwork-small: 8px; /* 40px track rows, horizontal lockups */
+  --radius-artwork-medium: 12px; /* square lockups */
+  --radius-artwork-large: 18px; /* album header, editorial cards */
+  --radius-nav-item: 12px;
+  --radius-track-row: 12px;
   --radius-pill: 1000px;
 
   /* ---- Motion ------------------------------------------------------------ */

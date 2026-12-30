@@ -38,7 +38,7 @@ function useNearViewport<T extends HTMLElement>(rootMargin = '600px') {
 }
 
 const tile =
-  'relative flex aspect-video items-end overflow-hidden rounded-artwork-lg bg-[radial-gradient(120%_90%_at_100%_0%,color-mix(in_srgb,var(--tile-color)_70%,#fff)_0%,transparent_70%),linear-gradient(160deg,var(--tile-color),color-mix(in_srgb,var(--tile-color)_55%,#000))] px-3.5 py-3 text-white transition-[scale] duration-200 ease-panel hover:scale-[1.015]';
+  'group/tile relative flex aspect-video items-end overflow-hidden rounded-[22px] bg-[radial-gradient(120%_90%_at_100%_0%,color-mix(in_srgb,var(--tile-color)_70%,#fff)_0%,transparent_70%),linear-gradient(160deg,var(--tile-color),color-mix(in_srgb,var(--tile-color)_55%,#000))] px-4 py-3.5 text-white shadow-[0_6px_18px_rgba(0,0,0,0.08)] transition-[transform,box-shadow] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5 hover:scale-[1.02] hover:shadow-[0_14px_30px_rgba(0,0,0,0.16)] active:scale-[0.98]';
 
 function CategoryTile({ category }: { category: Category }) {
   const { ready } = useYouTubeReady();
@@ -59,6 +59,12 @@ function CategoryTile({ category }: { category: Category }) {
   return (
     <li ref={ref}>
       <PrefetchLink to={browseHref(category.link)} className={tile} style={{ '--tile-color': category.color } as React.CSSProperties}>
+        {!loaded && (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 overflow-hidden after:absolute after:inset-0 after:transform-[translateX(-100%)] after:animate-shimmer after:bg-[linear-gradient(90deg,transparent_0,rgba(255,255,255,0.22)_50%,transparent_100%)] motion-reduce:after:hidden"
+          />
+        )}
         {artwork && (
           <>
             <img
@@ -70,7 +76,7 @@ function CategoryTile({ category }: { category: Category }) {
               decoding="async"
               draggable={false}
               onLoad={() => setLoaded(true)}
-              className="absolute inset-0 size-full object-cover grayscale contrast-[1.05]"
+              className="absolute inset-0 size-full object-cover grayscale contrast-[1.05] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/tile:scale-[1.05]"
               // Square covers in a 16:9 tile lose 44% of their height; the
               // crop window leans up (shows 11%–67%) so faces survive and
               // the bottom — where the tile's own label sits — is what goes.

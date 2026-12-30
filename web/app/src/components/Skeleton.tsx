@@ -12,7 +12,7 @@ interface BlockProps {
 // A soft highlight sweeping left to right; still under reduced motion. The sweep animates
 // `transform` from the -100% it starts at, so it is set as a transform, not a translate.
 const block =
-  'relative shrink-0 overflow-hidden rounded-[4px] bg-skeleton after:absolute after:inset-0 after:transform-[translateX(-100%)] after:animate-shimmer after:bg-[linear-gradient(90deg,transparent_0,var(--skeleton-shimmer)_50%,transparent_100%)] motion-reduce:after:hidden motion-reduce:after:animate-none';
+  'relative shrink-0 overflow-hidden rounded-[12px] bg-skeleton after:absolute after:inset-0 after:transform-[translateX(-100%)] after:animate-shimmer after:bg-[linear-gradient(90deg,transparent_0,var(--skeleton-shimmer)_50%,transparent_100%)] motion-reduce:after:hidden motion-reduce:after:animate-none';
 
 /** A placeholder box with a shimmer. Purely decorative, so hidden from AT. */
 export function SkeletonBlock({ width, height, radius, aspectRatio, className, style }: BlockProps) {
@@ -38,7 +38,7 @@ interface LineProps {
 export function SkeletonLine({ lineHeight, fontSize, width, style }: LineProps) {
   return (
     <div aria-hidden="true" className="flex items-center" style={{ height: lineHeight, ...style }}>
-      <SkeletonBlock width={width} height={Math.round(fontSize * 0.75)} radius={3} />
+      <SkeletonBlock width={width} height={Math.round(fontSize * 0.75)} radius={999} />
     </div>
   );
 }
