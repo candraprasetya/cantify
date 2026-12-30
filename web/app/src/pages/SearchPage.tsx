@@ -4,7 +4,7 @@ import { PrefetchLink } from '@/components/PrefetchLink';
 import { PauseIcon, PlayIcon } from '@/components/icons/Transport';
 import { Artwork } from '@/components/music/Artwork';
 import { usePlayer } from '@/state/player';
-import { CategoryTiles } from '@/components/music/CategoryTiles';
+import { DiscoverBrowse, DiscoverSkeleton } from '@/components/music/DiscoverBrowse';
 import { hrefFor } from '@/components/music/links';
 import { playTrack, toTrack } from '@/components/music/play';
 import { SearchField } from '@/components/music/SearchField';
@@ -164,16 +164,8 @@ function Results({ query }: { query: string }) {
 function Landing() {
   const categories = useCategories();
   if (categories.isError) return <LoadError error={categories.error} onRetry={() => void categories.refetch()} />;
-  if (!categories.data) {
-    return (
-      <div className="mx-(--body-gutter) mt-[46px] mb-8 grid grid-cols-4 gap-5" aria-busy="true">
-        {Array.from({ length: 12 }, (_, i) => (
-          <SkeletonBlock key={i} aspectRatio="16 / 9" radius="var(--radius-artwork-large)" />
-        ))}
-      </div>
-    );
-  }
-  return <CategoryTiles groups={categories.data.map((g) => ({ ...g, title: g.title || 'Browse Categories' }))} />;
+  if (!categories.data) return <DiscoverSkeleton />;
+  return <DiscoverBrowse groups={categories.data} />;
 }
 
 /** Search (report §6): a sticky bar with the field, then categories or grouped results. */

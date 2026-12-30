@@ -1,0 +1,491 @@
+import { useQuery } from '@tanstack/react-query';
+import { ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
+import { useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useNavigate } from 'react-router';
+import { PauseIcon, PlayIcon } from '@/components/icons/Transport';
+import { SkeletonBlock } from '@/components/Skeleton';
+import { browseQuery, useExplore, useHome, useYouTubeReady } from '@/data/music/queries';
+import type { Category, CategoryGroup, MusicItem, Shelf } from '@/data/music/types';
+import { sizedArtwork } from '@/lib/artwork';
+import { usePlayer } from '@/state/player';
+import { hrefFor } from './links';
+import { playTrack, toTrack } from './play';
+import { TrackMenu } from './TrackMenu';
+
+function collectItems(shelves: Shelf[] | undefined, max = 24): MusicItem[] {
+  if (!shelves?.length) return [];
+  const seen = new Set<string>();
+  const playable: MusicItem[] = [];
+  const other: MusicItem[] = [];
+  for (const shelf of shelves) {
+    for (const item of shelf.items) {
+      if (!item.id || !item.thumbnail || seen.has(item.id)) continue;
+      seen.add(item.id);
+      if (item.kind === 'song' || item.kind === 'video') {
+        playable.push(item);
+      } else {
+        other.push(item);
+      }
+    }
+  }
+  return [...playable, ...other].slice(0, max);
+}
+
+function circularOffset(index: number, active: number, total: number): number {
+  if (total <= 1) return 0;
+  let diff = index - active;
+  const half = Math.floor(total / 2);
+  if (diff > half) diff -= total;
+  if (diff < -half) diff += total;
+  return diff;
+}
+
+const CARD_TINTS = [
+  'bg-[color-mix(in_srgb,var(--keyColor)_7%,var(--opaqueShelfBG))] border-[color-mix(in_srgb,var(--keyColor)_14%,var(--labelDivider))]',
+  'bg-[color-mix(in_srgb,#0ea5e9_6%,var(--opaqueShelfBG))] border-[color-mix(in_srgb,#0ea5e9_14%,var(--labelDivider))]',
+  'bg-[color-mix(in_srgb,#6366f1_6%,var(--opaqueShelfBG))] border-[color-mix(in_srgb,#6366f1_14%,var(--labelDivider))]',
+  'bg-[color-mix(in_srgb,#14b8a6_6%,var(--opaqueShelfBG))] border-[color-mix(in_srgb,#14b8a6_14%,var(--labelDivider))]',
+  'bg-[color-mix(in_srgb,#f59e0b_6%,var(--opaqueShelfBG))] border-[color-mix(in_srgb,#f59e0b_14%,var(--labelDivider))]',
+];
+
+function ArtworkWithShimmer({
+  src,
+  alt,
+  size,
+  className,
+}: {
+  src: string | null;
+  alt: string;
+  size: number;
+  className: string;
+}) {
+  const [loaded, setLoaded] = useState(false);
+  const url = src ? sizedArtwork(src, size) : null;
+  return (
+    <>
+      {!loaded && (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 overflow-hidden bg-quinary after:absolute after:inset-0 after:transform-[translateX(-100%)] after:animate-shimmer after:bg-[linear-gradient(90deg,transparent_0,rgba(255,255,255,0.28)_50%,transparent_100%)] motion-reduce:after:hidden"
+        />
+      )}
+      {url && (
+        <img
+          src={url}
+          alt={alt}
+          referrerPolicy="no-referrer"
+          loading="lazy"
+          decoding="async"
+          draggable={false}
+          onLoad={() => setLoaded(true)}
+          className={`${className} transition-opacity duration-300 ${loaded ? 'opacity-100' : 'opacity-0'}`}
+        />
+      )}
+    </>
+  );
+}
+
+function CoverflowHero({ items }: { items: MusicItem[] }) {
+  const navigate = useNavigate();
+  const [active, setActive] = useState(0);
+  const nowId = usePlayer((s) => s.nowPlaying?.videoId);
+  const status = usePlayer((s) => s.status);
+  const togglePlay = usePlayer((s) => s.togglePlay);
+
+  const visible = useMemo(() => items.slice(0, 9), [items]);
+  const safeActive = visible.length ? active % visible.length : 0;
+
+  if (!visible.length) return null;
+
+  const step = (delta: number) => {
+    setActive((prev) => (prev + delta + visible.length) % visible.length);
+  };
+
+  return (
+    <section
+      aria-label="Featured Discovery"
+      className="relative mx-auto mt-3 mb-7 h-[332px] w-full max-w-[980px] select-none overflow-hidden px-(--body-gutter) max-sm:h-[264px]"
+    >
+      <div className="relative flex h-full w-full items-center justify-center">
+        {visible.map((item, idx) => {
+          const offset = circularOffset(idx, safeActive, visible.length);
+          const abs = Math.abs(offset);
+          if (abs > 2 && visible.length > 5) return null;
+
+          const playable = item.kind === 'song' || item.kind === 'video';
+          const isCurrent = playable && nowId === item.id;
+          const isLoading = isCurrent && (status === 'loading' || status === 'buffering');
+          const isPlaying = isCurrent && status === 'playing';
+          const isCenter = offset === 0;
+
+          const scale = isCenter ? 1 : abs === 1 ? 0.84 : 0.68;
+          const translateX = offset * 52;
+          const zIndex = 30 - abs * 10;
+          const brightness = isCenter ? 1 : abs === 1 ? 0.78 : 0.58;
+          const opacity = abs > 2 ? 0 : isCenter ? 1 : abs === 1 ? 0.94 : 0.72;
+
+          const style: CSSProperties = {
+            transform: `translateX(${translateX}%) scale(${scale})`,
+            zIndex,
+            opacity,
+            filter: `brightness(${brightness})`,
+            transition:
+              'transform 520ms cubic-bezier(0.16, 1, 0.3, 1), opacity 400ms ease, filter 400ms ease, box-shadow 400ms ease',
+          };
+
+          const artistText = item.artists.map((a) => a.name).join(', ') || item.subtitle;
+
+          const handleCardClick = () => {
+            if (!isCenter) {
+              setActive(idx);
+              return;
+            }
+            if (playable) {
+              if (isCurrent) togglePlay();
+              else playTrack(item);
+              return;
+            }
+            const href = hrefFor(item);
+            if (href) navigate(href);
+          };
+
+          return (
+            <div
+              key={item.id}
+              style={style}
+              onClick={handleCardClick}
+              role="button"
+              tabIndex={isCenter ? 0 : -1}
+              aria-label={isCenter ? `${item.title} — ${artistText}` : `Focus ${item.title}`}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  handleCardClick();
+                } else if (e.key === 'ArrowRight') {
+                  e.preventDefault();
+                  step(1);
+                } else if (e.key === 'ArrowLeft') {
+                  e.preventDefault();
+                  step(-1);
+                }
+              }}
+              className={`group/hero absolute aspect-square w-[312px] cursor-pointer overflow-hidden rounded-[28px] border border-white/15 bg-quinary max-sm:w-[238px] max-sm:rounded-[22px] ${
+                isCenter
+                  ? 'shadow-[0_24px_54px_rgba(0,0,0,0.24)] ring-1 ring-white/25'
+                  : 'shadow-[0_14px_32px_rgba(0,0,0,0.16)]'
+              }`}
+            >
+              <ArtworkWithShimmer
+                src={item.thumbnail}
+                alt={item.title}
+                size={640}
+                className="size-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/hero:scale-[1.04]"
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"
+              />
+              {isCenter && (
+                <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-5 max-sm:p-3.5">
+                  <div className="min-w-0 flex-1 text-left">
+                    <p className="truncate font-display text-[20px] leading-tight font-medium tracking-[-0.015em] text-white max-sm:text-[16px]">
+                      {item.title}
+                    </p>
+                    {artistText && (
+                      <p className="mt-0.5 truncate text-[13px] text-white/80 max-sm:text-[12px]">{artistText}</p>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    aria-label={isPlaying ? `Pause ${item.title}` : `Play ${item.title}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleCardClick();
+                    }}
+                    className="grid size-12 shrink-0 place-items-center rounded-full border border-white/35 bg-white/20 text-white backdrop-blur-md transition-all duration-200 hover:scale-105 hover:border-key-bg hover:bg-key-bg active:scale-95 max-sm:size-10"
+                  >
+                    {isLoading ? (
+                      <Loader2 size={20} strokeWidth={2.4} className="animate-spin" />
+                    ) : isPlaying ? (
+                      <PauseIcon size={20} />
+                    ) : (
+                      <PlayIcon size={20} className="translate-x-[1px]" />
+                    )}
+                  </button>
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      {visible.length > 1 && (
+        <>
+          <button
+            type="button"
+            aria-label="Previous featured item"
+            onClick={() => step(-1)}
+            className="absolute top-1/2 left-6 z-40 grid size-9 -translate-y-1/2 place-items-center rounded-full border border-quaternary bg-header-material text-primary shadow-sm backdrop-blur-md transition-transform hover:scale-105 active:scale-95 max-sm:left-2"
+          >
+            <ChevronLeft size={18} />
+          </button>
+          <button
+            type="button"
+            aria-label="Next featured item"
+            onClick={() => step(1)}
+            className="absolute top-1/2 right-6 z-40 grid size-9 -translate-y-1/2 place-items-center rounded-full border border-quaternary bg-header-material text-primary shadow-sm backdrop-blur-md transition-transform hover:scale-105 active:scale-95 max-sm:right-2"
+          >
+            <ChevronRight size={18} />
+          </button>
+        </>
+      )}
+    </section>
+  );
+}
+
+function SongCard({ item, index }: { item: MusicItem; index: number }) {
+  const navigate = useNavigate();
+  const playable = item.kind === 'song' || item.kind === 'video';
+  const current = usePlayer((s) => playable && s.nowPlaying?.videoId === item.id);
+  const loading = usePlayer((s) => current && (s.status === 'loading' || s.status === 'buffering'));
+  const playing = usePlayer((s) => current && s.status === 'playing');
+  const togglePlay = usePlayer((s) => s.togglePlay);
+  const artistText = item.artists.map((a) => a.name).join(', ') || item.subtitle;
+
+  const onAction = () => {
+    if (playable) {
+      if (current) togglePlay();
+      else playTrack(item);
+      return;
+    }
+    const href = hrefFor(item);
+    if (href) navigate(href);
+  };
+
+  return (
+    <div
+      className={`group/card relative w-[184px] shrink-0 rounded-[24px] border p-3 transition-[transform,box-shadow,border-color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 hover:border-key/45 hover:shadow-[0_14px_28px_rgba(0,0,0,0.1)] max-sm:w-[154px] max-sm:rounded-[20px] ${CARD_TINTS[index % CARD_TINTS.length]}`}
+    >
+      <button
+        type="button"
+        onClick={onAction}
+        aria-label={playing ? `Pause ${item.title}` : `Play ${item.title}`}
+        className="w-full text-left"
+      >
+        <div className="relative aspect-square w-full overflow-hidden rounded-[18px] bg-quinary max-sm:rounded-[14px]">
+          <ArtworkWithShimmer
+            src={item.thumbnail}
+            alt={item.title}
+            size={360}
+            className="size-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/card:scale-[1.05]"
+          />
+          <span
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-0 grid place-items-center bg-black/30 transition-opacity duration-200 ${
+              current ? 'opacity-100' : 'opacity-0 group-hover/card:opacity-100'
+            }`}
+          >
+            <span className="grid size-10 place-items-center rounded-full bg-key-bg text-white shadow-md transition-transform duration-200 group-hover/card:scale-105">
+              {loading ? (
+                <Loader2 size={18} strokeWidth={2.4} className="animate-spin" />
+              ) : playing ? (
+                <PauseIcon size={18} />
+              ) : (
+                <PlayIcon size={18} className="translate-x-[1px]" />
+              )}
+            </span>
+          </span>
+        </div>
+        <p className={`mt-2.5 truncate text-center text-[14px] font-medium ${current ? 'text-key' : 'text-primary'}`}>
+          {item.title}
+        </p>
+        {artistText && <p className="mt-0.5 truncate text-center text-[12px] text-secondary">{artistText}</p>}
+      </button>
+      {playable && (
+        <TrackMenu
+          track={toTrack(item)}
+          className="absolute top-4.5 right-4.5 z-3 grid size-7 place-items-center rounded-full bg-black/45 text-white opacity-0 backdrop-blur-sm transition-opacity duration-150 group-hover/card:opacity-100 focus-visible:opacity-100 data-open:opacity-100"
+        />
+      )}
+    </div>
+  );
+}
+
+function ScrollArrows({
+  onPrev,
+  onNext,
+  label,
+}: {
+  onPrev: () => void;
+  onNext: () => void;
+  label: string;
+}) {
+  return (
+    <div className="flex items-center gap-1.5">
+      <button
+        type="button"
+        aria-label={`Scroll ${label} left`}
+        onClick={onPrev}
+        className="grid size-7 place-items-center rounded-full border border-quaternary bg-quinary/80 text-secondary transition-colors hover:bg-quaternary hover:text-primary"
+      >
+        <ChevronLeft size={16} />
+      </button>
+      <button
+        type="button"
+        aria-label={`Scroll ${label} right`}
+        onClick={onNext}
+        className="grid size-7 place-items-center rounded-full border border-quaternary bg-quinary/80 text-secondary transition-colors hover:bg-quaternary hover:text-primary"
+      >
+        <ChevronRight size={16} />
+      </button>
+    </div>
+  );
+}
+
+export function DiscoverSkeleton() {
+  return (
+    <div className="pb-10" aria-busy="true">
+      <div className="mx-auto mt-3 mb-7 flex h-[332px] max-w-[980px] items-center justify-center gap-4 overflow-hidden px-(--body-gutter) max-sm:h-[264px]">
+        <SkeletonBlock width={210} height={210} radius="24px" className="hidden opacity-60 md:block" />
+        <SkeletonBlock width={312} height={312} radius="28px" className="max-sm:h-[238px] max-sm:w-[238px]" />
+        <SkeletonBlock width={210} height={210} radius="24px" className="hidden opacity-60 md:block" />
+      </div>
+      <div className="mx-(--body-gutter) mb-6 flex gap-2.5 overflow-hidden">
+        {Array.from({ length: 8 }, (_, i) => (
+          <SkeletonBlock key={i} width={92} height={36} radius="999px" />
+        ))}
+      </div>
+      <div className="mx-(--body-gutter) flex gap-4 overflow-hidden">
+        {Array.from({ length: 6 }, (_, i) => (
+          <SkeletonBlock key={i} width={184} height={238} radius="24px" />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function DiscoverBrowse({ groups }: { groups: CategoryGroup[] }) {
+  const { ready } = useYouTubeReady();
+  const home = useHome();
+  const explore = useExplore();
+  const [selectedTitle, setSelectedTitle] = useState<string>('All');
+  const pillRailRef = useRef<HTMLDivElement | null>(null);
+  const songsRailRef = useRef<HTMLDivElement | null>(null);
+
+  const allCategories = useMemo(() => {
+    const seen = new Set<string>();
+    const list: Category[] = [];
+    for (const group of groups) {
+      for (const cat of group.categories) {
+        if (!seen.has(cat.title)) {
+          seen.add(cat.title);
+          list.push(cat);
+        }
+      }
+    }
+    return list;
+  }, [groups]);
+
+  const activeCategory = useMemo(
+    () => (selectedTitle === 'All' ? null : (allCategories.find((c) => c.title === selectedTitle) ?? null)),
+    [allCategories, selectedTitle],
+  );
+
+  const categoryBrowse = useQuery({
+    ...browseQuery(activeCategory?.link ?? { browseId: '', params: null }),
+    enabled: ready && !!activeCategory,
+  });
+
+  const baseShelves = useMemo(() => {
+    const homeShelves = home.data?.pages.flatMap((p) => p.data) ?? [];
+    const exploreShelves = explore.data ?? [];
+    return [...exploreShelves, ...homeShelves];
+  }, [explore.data, home.data]);
+
+  const activeItems = useMemo(() => {
+    if (activeCategory) {
+      return collectItems(categoryBrowse.data?.shelves, 24);
+    }
+    return collectItems(baseShelves, 24);
+  }, [activeCategory, baseShelves, categoryBrowse.data?.shelves]);
+
+  const heroItems = useMemo(() => activeItems.slice(0, 9), [activeItems]);
+  const isFeedLoading = activeCategory ? categoryBrowse.isPending : !activeItems.length && (home.isPending || explore.isPending);
+
+  const scrollRail = (ref: React.RefObject<HTMLDivElement | null>, delta: number) => {
+    ref.current?.scrollBy({ left: delta, behavior: 'smooth' });
+  };
+
+  return (
+    <div className="pb-12">
+      {isFeedLoading ? <DiscoverSkeleton /> : <CoverflowHero items={heroItems} />}
+
+      {/* Select Categories Pill Strip */}
+      <section aria-label="Select Categories" className="mx-(--body-gutter) mb-7">
+        <div className="mb-3 flex items-center justify-between gap-4">
+          <h2 className="type-title-2-emphasized text-primary">Select Categories</h2>
+          <ScrollArrows
+            label="categories"
+            onPrev={() => scrollRail(pillRailRef, -320)}
+            onNext={() => scrollRail(pillRailRef, 320)}
+          />
+        </div>
+        <div ref={pillRailRef} className="no-scrollbar flex items-center gap-2.5 overflow-x-auto py-1">
+          <button
+            type="button"
+            onClick={() => setSelectedTitle('All')}
+            className={`shrink-0 rounded-full px-5 py-2 text-[13px] font-medium whitespace-nowrap transition-all duration-200 active:scale-95 ${
+              selectedTitle === 'All'
+                ? 'bg-key-bg text-white shadow-[0_6px_16px_rgba(0,113,227,0.28)]'
+                : 'border border-quaternary bg-quinary/70 text-primary hover:bg-quaternary'
+            }`}
+          >
+            All
+          </button>
+          {allCategories.map((cat) => {
+            const active = selectedTitle === cat.title;
+            return (
+              <button
+                key={cat.title}
+                type="button"
+                onClick={() => setSelectedTitle(cat.title)}
+                className={`shrink-0 rounded-full px-5 py-2 text-[13px] font-medium whitespace-nowrap transition-all duration-200 active:scale-95 ${
+                  active
+                    ? 'bg-key-bg text-white shadow-[0_6px_16px_rgba(0,113,227,0.28)]'
+                    : 'border border-quaternary bg-quinary/70 text-primary hover:bg-quaternary'
+                }`}
+              >
+                {cat.title}
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Popular Songs / Category Shelf */}
+      <section aria-label={activeCategory ? activeCategory.title : 'Popular songs'} className="mx-(--body-gutter)">
+        <div className="mb-3 flex items-center justify-between gap-4">
+          <h2 className="type-title-2-emphasized text-primary">{activeCategory ? activeCategory.title : 'Popular songs'}</h2>
+          <ScrollArrows
+            label="songs"
+            onPrev={() => scrollRail(songsRailRef, -420)}
+            onNext={() => scrollRail(songsRailRef, 420)}
+          />
+        </div>
+        {isFeedLoading ? (
+          <div className="flex gap-4 overflow-hidden">
+            {Array.from({ length: 6 }, (_, i) => (
+              <SkeletonBlock key={i} width={184} height={238} radius="24px" />
+            ))}
+          </div>
+        ) : (
+          <div ref={songsRailRef} className="no-scrollbar flex gap-4 overflow-x-auto py-2">
+            {activeItems.map((item, i) => (
+              <SongCard key={item.id} item={item} index={i} />
+            ))}
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}
