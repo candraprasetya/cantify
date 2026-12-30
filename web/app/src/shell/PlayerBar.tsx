@@ -1,5 +1,6 @@
 import { Loader2, SlidersHorizontal } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useKaraoke, MAX_PITCH, MIN_PITCH, pitchLabel } from '@/playback/karaoke';
 import {
   BackwardIcon,
@@ -42,7 +43,34 @@ export function PlayerBar() {
   const setSemitones = useKaraoke((s) => s.setSemitones);
   const resetPitch = useKaraoke((s) => s.resetPitch);
   const [studioOpen, setStudioOpen] = useState(false);
+  const [studioPos, setStudioPos] = useState<{ right: number; bottom: number } | null>(null);
+  const studioBtnRef = useRef<HTMLButtonElement>(null);
+  const studioPanelRef = useRef<HTMLDivElement>(null);
   const [volumeOpen, setVolumeOpen] = useState(false);
+
+  useEffect(() => {
+    if (!studioOpen) return;
+    const updatePos = () => {
+      const rect = studioBtnRef.current?.getBoundingClientRect();
+      if (!rect) return;
+      setStudioPos({
+        right: Math.max(12, window.innerWidth - rect.right),
+        bottom: window.innerHeight - rect.top + 12,
+      });
+    };
+    updatePos();
+    const onPointerDown = (e: PointerEvent) => {
+      const target = e.target as Node | null;
+      if (studioPanelRef.current?.contains(target) || studioBtnRef.current?.contains(target)) return;
+      setStudioOpen(false);
+    };
+    window.addEventListener('resize', updatePos);
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => {
+      window.removeEventListener('resize', updatePos);
+      document.removeEventListener('pointerdown', onPointerDown);
+    };
+  }, [studioOpen]);
 
   return (
     // The side panel overlays the page; the pill re-centres in what's left.
@@ -96,19 +124,23 @@ export function PlayerBar() {
           }}
         >
           {/* Studio Audio & Playback popover (Shuffle, Repeat, Karaoke, Pitch) */}
-          <div className="relative">
-            <button
-              className={fading}
-              aria-label="Audio & Playback Controls"
-              title="Audio & Playback Controls"
-              aria-pressed={shuffle || repeat !== 'off' || karaokeEnabled || semitones !== 0}
-              onClick={() => setStudioOpen((v) => !v)}
-            >
-              <SlidersHorizontal size={16} strokeWidth={1.9} />
-            </button>
-            {studioOpen && (
+          <button
+            ref={studioBtnRef}
+            className={fading}
+            aria-label="Audio & Playback Controls"
+            title="Audio & Playback Controls"
+            aria-pressed={shuffle || repeat !== 'off' || karaokeEnabled || semitones !== 0}
+            onClick={() => setStudioOpen((v) => !v)}
+          >
+            <SlidersHorizontal size={16} strokeWidth={1.9} />
+          </button>
+          {studioOpen &&
+            studioPos &&
+            createPortal(
               <div
-                className="liquid-glass liquid-rise absolute right-0 bottom-10 z-(--z-contextual-menus) flex w-[236px] flex-col gap-3 rounded-[18px] p-3.5 text-left"
+                ref={studioPanelRef}
+                style={{ right: studioPos.right, bottom: studioPos.bottom }}
+                className="liquid-glass liquid-rise fixed z-(--z-contextual-menus) flex w-[248px] flex-col gap-3 rounded-[24px] p-4 text-left"
                 role="dialog"
                 aria-label="Audio and Playback controls"
               >
@@ -117,7 +149,7 @@ export function PlayerBar() {
                     type="button"
                     aria-pressed={shuffle}
                     onClick={toggleShuffle}
-                    className={`flex flex-1 items-center justify-center gap-1.5 rounded-[10px] py-1.5 text-[12px] font-medium transition-colors ${
+                    className={`flex flex-1 items-center justify-center gap-1.5 rounded-pill py-1.5 text-[12px] font-medium transition-colors ${
                       shuffle ? 'bg-key-bg text-white' : 'bg-quinary text-secondary hover:text-primary'
                     }`}
                   >
@@ -128,7 +160,7 @@ export function PlayerBar() {
                     type="button"
                     aria-pressed={repeat !== 'off'}
                     onClick={cycleRepeat}
-                    className={`flex flex-1 items-center justify-center gap-1.5 rounded-[10px] py-1.5 text-[12px] font-medium transition-colors ${
+                    className={`flex flex-1 items-center justify-center gap-1.5 rounded-pill py-1.5 text-[12px] font-medium transition-colors ${
                       repeat !== 'off' ? 'bg-key-bg text-white' : 'bg-quinary text-secondary hover:text-primary'
                     }`}
                   >
@@ -141,7 +173,7 @@ export function PlayerBar() {
                   <button
                     type="button"
                     onClick={toggleKaraoke}
-                    className={`rounded-pill px-2.5 py-0.5 text-[11px] font-medium transition-colors ${
+                    className={`rounded-pill px-3 py-1 text-[11px] font-medium transition-colors ${
                       karaokeEnabled ? 'bg-key-bg text-white' : 'bg-quinary text-secondary hover:text-primary'
                     }`}
                   >
@@ -156,14 +188,14 @@ export function PlayerBar() {
                       disabled={semitones <= MIN_PITCH}
                       onClick={() => setSemitones(semitones - 1)}
                       aria-label="Lower pitch"
-                      className="grid size-7 place-items-center rounded-[8px] border border-divider text-primary hover:bg-quinary disabled:opacity-35"
+                      className="grid size-7 place-items-center rounded-pill border border-divider text-primary hover:bg-quinary disabled:opacity-35"
                     >
                       −
                     </button>
                     <button
                       type="button"
                       onClick={resetPitch}
-                      className="flex-1 rounded-[8px] bg-quinary py-1 text-center font-mono text-[11px] text-primary tabular-nums hover:bg-quaternary"
+                      className="flex-1 rounded-pill bg-quinary py-1 text-center font-mono text-[11px] text-primary tabular-nums hover:bg-quaternary"
                       title="Reset to original key"
                     >
                       {pitchLabel(semitones)}
@@ -173,15 +205,15 @@ export function PlayerBar() {
                       disabled={semitones >= MAX_PITCH}
                       onClick={() => setSemitones(semitones + 1)}
                       aria-label="Raise pitch"
-                      className="grid size-7 place-items-center rounded-[8px] border border-divider text-primary hover:bg-quinary disabled:opacity-35"
+                      className="grid size-7 place-items-center rounded-pill border border-divider text-primary hover:bg-quinary disabled:opacity-35"
                     >
                       +
                     </button>
                   </div>
                 </div>
-              </div>
+              </div>,
+              document.body,
             )}
-          </div>
           {/* Always here: the panel itself says whether this track has lyrics, and from where. */}
           <button className={fading} aria-label="Lyrics" title="Lyrics" aria-pressed={sidePanel === 'lyrics'} onClick={() => toggleSidePanel('lyrics')}>
             {sidePanel === 'lyrics' ? <LyricsActiveIcon size={18} /> : <LyricsIcon size={18} />}
