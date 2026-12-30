@@ -20,11 +20,11 @@ import { useUi } from '@/state/ui';
 import { Lcd } from './Lcd';
 import { fadeForVolume, VolumeControl } from './VolumeControl';
 
-const control = 'transport-btn grid place-items-center rounded-[6px] disabled:opacity-40';
+const control = 'transport-btn grid place-items-center rounded-full disabled:opacity-40';
 // Shuffle and repeat: secondary, and the key colour when on, as Apple's toggles.
-const toggle = `${control} size-7 text-secondary aria-pressed:text-key`;
+const toggle = `${control} size-7 text-secondary aria-pressed:text-key hover:bg-quinary/70`;
 const transport = `${control} size-7 text-primary hover:bg-quinary`;
-const action = 'transport-btn grid h-7 w-6 place-items-center rounded-[4px] text-primary aria-pressed:text-key hover:bg-quinary';
+const action = 'transport-btn grid size-7 place-items-center rounded-full text-primary aria-pressed:text-key hover:bg-quinary';
 // The actions the volume level slides in over: they fade out while it's open.
 const fading = `${action} ${fadeForVolume}`;
 
@@ -61,7 +61,7 @@ export function PlayerBar() {
       data-panel-open={sidePanel !== null}
     >
       <div
-        className="liquid-glass app-intro-pill player-pill-playing group/pill pointer-events-auto relative grid h-(--player-pill-height) w-[min(680px,100%)] grid-cols-[184px_minmax(180px,439px)_minmax(57px,auto)] items-center overflow-hidden rounded-pill px-5 transition-[transform,box-shadow,background-color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5"
+        className="liquid-glass app-intro-pill player-pill-playing group/pill pointer-events-auto relative grid h-(--player-pill-height) w-[min(680px,100%)] grid-cols-[184px_minmax(180px,439px)_minmax(57px,auto)] items-center rounded-pill px-5 transition-[transform,box-shadow,background-color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5"
         data-playing={playing || undefined}
         data-loading={loading || undefined}
         role="region"
@@ -111,7 +111,7 @@ export function PlayerBar() {
         </div>
 
         <div
-          className="group/actions relative flex items-center justify-end gap-[9px]"
+          className="group/actions relative flex items-center justify-end gap-1.5"
           data-volume-open={volumeOpen || undefined}
           onPointerLeave={() => setVolumeOpen(false)}
           onBlur={(e) => {
