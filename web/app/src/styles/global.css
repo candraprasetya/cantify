@@ -484,14 +484,14 @@
 
   /* Apple Liquid Glass & tactile spring motion */
   .liquid-glass {
-    background: rgba(235, 242, 249, 0.72);
-    border: 1px solid rgba(255, 255, 255, 0.6);
-    backdrop-filter: blur(28px) saturate(180%);
-    -webkit-backdrop-filter: blur(28px) saturate(180%);
+    background: rgba(255, 255, 255, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(44px) saturate(210%);
+    -webkit-backdrop-filter: blur(44px) saturate(210%);
     box-shadow:
-      0 8px 32px rgba(21, 36, 67, 0.1),
-      inset 0 1px 0 rgba(255, 255, 255, 0.85),
-      inset 0 -1px 0 rgba(65, 118, 230, 0.08);
+      0 12px 38px rgba(0, 0, 0, 0.1),
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.95),
+      inset 0 -1px 0 rgba(0, 113, 227, 0.1);
   }
 
   .liquid-press {
@@ -723,12 +723,14 @@
     }
 
     :root:not([data-theme='light']) .liquid-glass {
-      background: rgba(16, 20, 28, 0.74);
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(16, 20, 28, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(44px) saturate(200%);
+      -webkit-backdrop-filter: blur(44px) saturate(200%);
       box-shadow:
-        0 12px 40px rgba(0, 0, 0, 0.48),
-        inset 0 1px 0 rgba(255, 255, 255, 0.22),
-        inset 0 -1px 0 rgba(65, 118, 230, 0.15);
+        0 14px 44px rgba(0, 0, 0, 0.52),
+        inset 0 1px 0 rgba(255, 255, 255, 0.24),
+        inset 0 -1px 0 rgba(41, 151, 255, 0.16);
     }
   }
 
@@ -770,11 +772,13 @@
   }
 
   :root[data-theme='dark'] .liquid-glass {
-    background: rgba(16, 20, 28, 0.74);
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(16, 20, 28, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    backdrop-filter: blur(44px) saturate(200%);
+    -webkit-backdrop-filter: blur(44px) saturate(200%);
     box-shadow:
-      0 12px 40px rgba(0, 0, 0, 0.48),
-      inset 0 1px 0 rgba(255, 255, 255, 0.22),
-      inset 0 -1px 0 rgba(65, 118, 230, 0.15);
+      0 14px 44px rgba(0, 0, 0, 0.52),
+      inset 0 1px 0 rgba(255, 255, 255, 0.24),
+      inset 0 -1px 0 rgba(41, 151, 255, 0.16);
   }
 }

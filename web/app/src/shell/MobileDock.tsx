@@ -47,7 +47,7 @@ export function MobileDock() {
     <div className="pointer-events-none fixed inset-x-0 bottom-0 z-(--z-web-chrome) hidden flex-col gap-2 px-3 pb-[calc(10px+env(safe-area-inset-bottom))] max-sm:flex">
       {nowPlaying && (
         <div
-          className="liquid-glass liquid-rise pointer-events-auto relative flex h-[58px] items-center gap-2.5 overflow-hidden rounded-[20px] pr-1.5 pl-2.5"
+          className="liquid-glass liquid-rise pointer-events-auto relative flex h-[58px] items-center gap-2.5 overflow-hidden rounded-pill pr-2 pl-3"
           role="region"
           aria-label="Mini player"
         >
@@ -113,7 +113,7 @@ export function MobileDock() {
 
       <nav
         aria-label="Mobile navigation"
-        className="liquid-glass liquid-rise pointer-events-auto grid h-[58px] grid-cols-4 items-center gap-1 rounded-[24px] p-1.5"
+        className="liquid-glass liquid-rise pointer-events-auto grid h-[58px] grid-cols-4 items-center gap-1 rounded-pill p-1.5"
       >
         {TABS.map(({ to, label, Icon }) => (
           <PrefetchNavLink

@@ -103,11 +103,11 @@
   --labelDivider: rgba(29, 29, 31, 0.08);
   --vibrantDivider: rgba(0, 113, 227, 0.2);
 
-  --glassMaterialBackground: rgba(255, 255, 255, 0.74);
-  --glassMaterialShadowColor: rgba(0, 0, 0, 0.08);
-  --glassMaterialInnerStroke: rgba(255, 255, 255, 0.9);
-  --glassMaterialInnerStrokeAlpha: 0.85;
-  --glassMaterialBackdropFilter: saturate(190%) blur(22px);
+  --glassMaterialBackground: rgba(255, 255, 255, 0.78);
+  --glassMaterialShadowColor: rgba(0, 0, 0, 0.1);
+  --glassMaterialInnerStroke: rgba(255, 255, 255, 0.94);
+  --glassMaterialInnerStrokeAlpha: 0.92;
+  --glassMaterialBackdropFilter: saturate(210%) blur(42px);
 
   --systemStandardThinMaterialSover: rgba(245, 245, 247, 0.74);
   --systemStandardThickMaterialSover: rgba(255, 255, 255, 0.88);
