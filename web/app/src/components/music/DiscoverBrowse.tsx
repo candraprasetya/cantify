@@ -125,7 +125,7 @@ function CoverflowHero({ items }: { items: MusicItem[] }) {
         />
       )}
 
-      <div className="relative flex h-full w-full items-center justify-center">
+      <div className="parallax-art relative flex h-full w-full items-center justify-center">
         {visible.map((item, idx) => {
           const offset = circularOffset(idx, safeActive, visible.length);
           const abs = Math.abs(offset);
@@ -528,7 +528,7 @@ export function DiscoverBrowse({ groups }: { groups: CategoryGroup[] }) {
         ) : (
           <div
             ref={songsRailRef}
-            className="no-scrollbar flex gap-4 overflow-x-auto px-(--body-gutter) pt-3 pb-7 scroll-px-(--body-gutter) [mask-image:linear-gradient(to_right,transparent,black_16px,black_calc(100%-16px),transparent)]"
+            className="no-scrollbar -mb-5 flex gap-4 overflow-x-auto px-(--body-gutter) pt-4 pb-12 scroll-px-(--body-gutter) [mask-image:linear-gradient(to_right,transparent,black_16px,black_calc(100%-16px),transparent)]"
           >
             {activeItems.map((item, i) => (
               <SongCard key={item.id} item={item} index={i} />

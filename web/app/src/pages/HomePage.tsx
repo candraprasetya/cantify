@@ -58,7 +58,7 @@ function DeepSeekHero() {
 
   return (
     <section className="deepseek-hero-bg border-b border-divider px-(--body-gutter) pt-12 pb-14 max-sm:pt-8 max-sm:pb-10">
-      <div className="mx-auto flex max-w-[880px] flex-col items-center text-center">
+      <div className="parallax-hero-content mx-auto flex max-w-[880px] flex-col items-center text-center">
         <div className="hero-stagger-1 mb-4 inline-flex items-center gap-1.5 type-callout text-tertiary">
           <Sparkles size={13} className="text-key" />
           <span>{extReady ? 'Cantify Extension connected · Studio Audio' : 'Inspired by BitChord · Instant Playback & Synced Lyrics'}</span>

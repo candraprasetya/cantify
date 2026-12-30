@@ -832,6 +832,33 @@
     box-shadow: 0 16px 44px rgba(0, 0, 0, 0.45);
   }
 
+  /* Intuitive GPU-accelerated scroll parallax driven by --scroll-y on #scrollable-page */
+  .parallax-hero-media {
+    will-change: transform;
+    transform: translate3d(0, calc(min(var(--scroll-y, 0), 480) * 0.28px), 0)
+      scale(calc(1 + min(var(--scroll-y, 0), 480) * 0.00018));
+  }
+  .parallax-hero-content {
+    will-change: transform, opacity;
+    transform: translate3d(0, calc(min(var(--scroll-y, 0), 340) * 0.14px), 0);
+    opacity: calc(1 - min(var(--scroll-y, 0), 300) / 340);
+  }
+  .parallax-art {
+    will-change: transform;
+    transform: translate3d(0, calc(min(var(--scroll-y, 0), 280) * 0.12px), 0)
+      scale(calc(1 - min(var(--scroll-y, 0), 280) * 0.00022));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .parallax-hero-media,
+    .parallax-hero-content,
+    .parallax-art {
+      transform: none !important;
+      opacity: 1 !important;
+      will-change: auto;
+    }
+  }
+
   .no-scrollbar {
     scrollbar-width: none;
     -ms-overflow-style: none;

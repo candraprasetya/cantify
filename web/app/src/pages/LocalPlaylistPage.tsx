@@ -320,7 +320,7 @@ function PlaylistBody({ playlist }: { playlist: LocalPlaylist }) {
   return (
     <>
       <div className="mx-(--body-gutter) mb-9 grid grid-cols-[auto_minmax(0,1fr)] items-end gap-8 pt-10 max-md:grid-cols-1 max-md:justify-items-center max-md:gap-5 max-md:pt-4 max-md:text-center">
-        <div className="relative size-[230px] shrink-0 rounded-[16px] shadow-[0_14px_34px_var(--radiosityShadowColor)] max-lg:size-[200px] max-md:size-[190px]">
+        <div className="parallax-art relative size-[230px] shrink-0 rounded-[16px] shadow-[0_14px_34px_var(--radiosityShadowColor)] max-lg:size-[200px] max-md:size-[190px]">
           {leadArt && (
             <div className="pointer-events-none absolute inset-0 -z-1 scale-90 opacity-35 blur-[24px] saturate-200" aria-hidden="true">
               <Artwork src={leadArt} displayWidth={80} radius="16px" />

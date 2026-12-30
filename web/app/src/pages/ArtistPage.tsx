@@ -79,7 +79,7 @@ export default function ArtistPage() {
     <>
       {/* Rounded editorial hero stage aligned with the floating sidebar and content gutter */}
       <header className="relative mx-(--body-gutter) mt-3 mb-2 max-h-[62vh] overflow-hidden rounded-[28px] border border-divider/60 shadow-[0_18px_48px_rgba(0,0,0,0.12)] max-sm:mx-3 max-sm:mt-0 max-sm:rounded-[22px]">
-        <div className="relative w-full">
+        <div className="parallax-hero-media relative w-full">
           <Artwork src={data.heroImage} displayWidth={1200} aspect={1165 / 604} eager />
           {/* Apple's photograph fades in over YouTube's once it arrives. */}
           {apple && (
@@ -98,7 +98,7 @@ export default function ArtistPage() {
           className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent"
           aria-hidden="true"
         />
-        <div className="absolute inset-x-0 bottom-6 flex flex-col items-center gap-1.5 px-(--body-gutter) text-center">
+        <div className="parallax-hero-content absolute inset-x-0 bottom-6 flex flex-col items-center gap-1.5 px-(--body-gutter) text-center">
           <ArtistName name={data.name} apple={apple} />
           {data.audience && <p className="type-callout-emphasized text-white/80">{data.audience}</p>}
           <button

@@ -1,13 +1,14 @@
 import { CheckCircle2 } from 'lucide-react';
-import { lazy, Suspense, useEffect } from 'react';
+import { Suspense, useEffect, useRef } from 'react';
 import { resumeSession } from '@/party/listenTogether';
 import { startPartySync } from '@/party/partySync';
 import { useDiscordPresence } from '@/playback/discordPresence';
 import { startHistoryReporting } from '@/playback/historyReporting';
 import { startLivePresence } from '@/playback/livePresence';
-import { Outlet } from 'react-router';
+import { Outlet, useLocation } from 'react-router';
 import { useLocalPlaylists } from '@/state/playlists';
 import { useUi } from '@/state/ui';
+import { lazyWithRetry } from '@/lib/chunkRecovery';
 import { useKeyboardShortcuts } from './useKeyboardShortcuts';
 import { Banner, bannerButtonClass } from './Banner';
 import { MobileDock } from './MobileDock';
@@ -17,7 +18,7 @@ import { SidePanel } from './SidePanel';
 import { Sidebar } from './Sidebar';
 import { YoutubeIframeFallback } from './YoutubeIframeFallback';
 
-const FullScreenPlayer = lazy(() => import('./FullScreenPlayer').then((m) => ({ default: m.FullScreenPlayer })));
+const FullScreenPlayer = lazyWithRetry(() => import('./FullScreenPlayer').then((m) => ({ default: m.FullScreenPlayer })));
 
 function PlaylistToast() {
   const toast = useLocalPlaylists((s) => s.toast);
@@ -75,6 +76,27 @@ export function AppShell() {
   useEffect(() => startLivePresence(), []);
   const fullScreen = useUi((s) => s.fullScreen);
   const sidebarCollapsed = useUi((s) => s.sidebarCollapsed);
+  const scrollRef = useRef<HTMLElement>(null);
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    el.style.setProperty('--scroll-y', '0');
+    let raf = 0;
+    const onScroll = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        el.style.setProperty('--scroll-y', String(el.scrollTop));
+      });
+    };
+    el.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      el.removeEventListener('scroll', onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, [pathname]);
 
   return (
     <div className="grid h-full grid-rows-[minmax(0,1fr)]">
@@ -84,6 +106,7 @@ export function AppShell() {
         <MobileTopBar />
         {/* The page scrolls under the fixed sidebar and the floating player. */}
         <main
+          ref={scrollRef}
           id="scrollable-page"
           className={`absolute inset-0 overflow-x-hidden overflow-y-auto [scrollbar-gutter:stable] transition-[padding] duration-[420ms] ease-[cubic-bezier(0.16,1,0.3,1)] data-tint:bg-(--page-tint) data-tint:transition-[background-color,padding] data-tint:duration-300 data-tint:ease-in max-sm:pt-[calc(var(--mobile-top-bar-height)+16px+env(safe-area-inset-top))] max-sm:pl-0 ${
             sidebarCollapsed ? 'pl-0' : 'pl-(--web-navigation-width)'
