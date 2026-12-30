@@ -40,14 +40,6 @@ function circularOffset(index: number, active: number, total: number): number {
   return diff;
 }
 
-const CARD_TINTS = [
-  'bg-[color-mix(in_srgb,var(--keyColor)_7%,var(--opaqueShelfBG))] border-[color-mix(in_srgb,var(--keyColor)_14%,var(--labelDivider))]',
-  'bg-[color-mix(in_srgb,#0ea5e9_6%,var(--opaqueShelfBG))] border-[color-mix(in_srgb,#0ea5e9_14%,var(--labelDivider))]',
-  'bg-[color-mix(in_srgb,#6366f1_6%,var(--opaqueShelfBG))] border-[color-mix(in_srgb,#6366f1_14%,var(--labelDivider))]',
-  'bg-[color-mix(in_srgb,#14b8a6_6%,var(--opaqueShelfBG))] border-[color-mix(in_srgb,#14b8a6_14%,var(--labelDivider))]',
-  'bg-[color-mix(in_srgb,#f59e0b_6%,var(--opaqueShelfBG))] border-[color-mix(in_srgb,#f59e0b_14%,var(--labelDivider))]',
-];
-
 function ArtworkWithShimmer({
   src,
   alt,
@@ -292,49 +284,71 @@ function SongCard({ item, index }: { item: MusicItem; index: number }) {
     if (href) navigate(href);
   };
 
+  const thumbUrl = item.thumbnail ? sizedArtwork(item.thumbnail, 360) : null;
+
   return (
     <div
-      className={`group/card relative w-[184px] shrink-0 rounded-[24px] border p-3 transition-[transform,box-shadow,border-color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 hover:border-key/45 hover:shadow-[0_14px_28px_rgba(0,0,0,0.1)] max-sm:w-[154px] max-sm:rounded-[20px] ${CARD_TINTS[index % CARD_TINTS.length]}`}
+      style={{ animationDelay: `${Math.min(index * 45, 360)}ms` }}
+      className="group/card relative w-[188px] shrink-0 animate-[hero-rise_0.5s_cubic-bezier(0.16,1,0.3,1)_both] max-sm:w-[156px]"
     >
+      {thumbUrl && (
+        <img
+          src={thumbUrl}
+          alt=""
+          aria-hidden="true"
+          referrerPolicy="no-referrer"
+          decoding="async"
+          draggable={false}
+          className="pointer-events-none absolute inset-x-2 -bottom-2 -z-1 h-[82%] w-[calc(100%-16px)] rounded-[24px] object-cover opacity-45 blur-xl saturate-150 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/card:translate-y-1.5 group-hover/card:scale-105 group-hover/card:opacity-75"
+        />
+      )}
       <button
         type="button"
         onClick={onAction}
         aria-label={playing ? `Pause ${item.title}` : `Play ${item.title}`}
-        className="w-full text-left"
+        className={`relative block aspect-[4/4.5] w-full overflow-hidden rounded-[24px] border bg-quinary text-left shadow-[0_10px_26px_rgba(0,0,0,0.14)] transition-[transform,box-shadow,border-color] duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/card:-translate-y-1.5 group-hover/card:shadow-[0_18px_38px_rgba(0,0,0,0.22)] active:scale-[0.97] max-sm:rounded-[20px] ${
+          current ? 'border-key/70 ring-2 ring-key/35' : 'border-white/20'
+        }`}
       >
-        <div className="relative aspect-square w-full overflow-hidden rounded-[18px] bg-quinary max-sm:rounded-[14px]">
-          <ArtworkWithShimmer
-            src={item.thumbnail}
-            alt={item.title}
-            size={360}
-            className="size-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/card:scale-[1.05]"
-          />
-          <span
-            aria-hidden="true"
-            className={`pointer-events-none absolute inset-0 grid place-items-center bg-black/30 transition-opacity duration-200 ${
-              current ? 'opacity-100' : 'opacity-0 group-hover/card:opacity-100'
-            }`}
-          >
-            <span className="grid size-10 place-items-center rounded-full bg-key-bg text-white shadow-md transition-transform duration-200 group-hover/card:scale-105">
+        <ArtworkWithShimmer
+          src={item.thumbnail}
+          alt={item.title}
+          size={360}
+          className="size-full object-cover transition-transform duration-600 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/card:scale-[1.07]"
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/28 to-transparent"
+        />
+        <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-3.5 max-sm:p-3">
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[14px] leading-tight font-medium text-white max-sm:text-[13px]">{item.title}</p>
+            {artistText && <p className="mt-0.5 truncate text-[12px] text-white/75 max-sm:text-[11px]">{artistText}</p>}
+          </div>
+          {playable && (
+            <span
+              aria-hidden="true"
+              className={`grid size-9 shrink-0 place-items-center rounded-full border backdrop-blur-md transition-all duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                current
+                  ? 'scale-100 border-key-bg bg-key-bg text-white opacity-100 shadow-md'
+                  : 'scale-90 border-white/30 bg-white/20 text-white opacity-0 group-hover/card:scale-100 group-hover/card:border-key-bg group-hover/card:bg-key-bg group-hover/card:opacity-100 max-sm:scale-100 max-sm:opacity-100'
+              }`}
+            >
               {loading ? (
-                <Loader2 size={18} strokeWidth={2.4} className="animate-spin" />
+                <Loader2 size={16} strokeWidth={2.4} className="animate-spin" />
               ) : playing ? (
-                <PauseIcon size={18} />
+                <PauseIcon size={16} />
               ) : (
-                <PlayIcon size={18} className="translate-x-[1px]" />
+                <PlayIcon size={16} className="translate-x-[1px]" />
               )}
             </span>
-          </span>
+          )}
         </div>
-        <p className={`mt-2.5 truncate text-center text-[14px] font-medium ${current ? 'text-key' : 'text-primary'}`}>
-          {item.title}
-        </p>
-        {artistText && <p className="mt-0.5 truncate text-center text-[12px] text-secondary">{artistText}</p>}
       </button>
       {playable && (
         <TrackMenu
           track={toTrack(item)}
-          className="absolute top-4.5 right-4.5 z-3 grid size-7 place-items-center rounded-full bg-black/45 text-white opacity-0 backdrop-blur-sm transition-opacity duration-150 group-hover/card:opacity-100 focus-visible:opacity-100 data-open:opacity-100"
+          className="absolute top-2.5 right-2.5 z-3 grid size-7 place-items-center rounded-full bg-black/45 text-white opacity-0 backdrop-blur-md transition-opacity duration-150 group-hover/card:opacity-100 focus-visible:opacity-100 data-open:opacity-100 max-sm:opacity-85"
         />
       )}
     </div>
@@ -514,7 +528,7 @@ export function DiscoverBrowse({ groups }: { groups: CategoryGroup[] }) {
         ) : (
           <div
             ref={songsRailRef}
-            className="no-scrollbar flex gap-4 overflow-x-auto px-(--body-gutter) py-3 scroll-px-(--body-gutter) [mask-image:linear-gradient(to_right,transparent,black_16px,black_calc(100%-16px),transparent)]"
+            className="no-scrollbar flex gap-4 overflow-x-auto px-(--body-gutter) pt-3 pb-7 scroll-px-(--body-gutter) [mask-image:linear-gradient(to_right,transparent,black_16px,black_calc(100%-16px),transparent)]"
           >
             {activeItems.map((item, i) => (
               <SongCard key={item.id} item={item} index={i} />
