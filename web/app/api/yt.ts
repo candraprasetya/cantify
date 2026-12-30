@@ -3,6 +3,8 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 const ALLOWED_PATTERNS = [
   /^https:\/\/(music|www)\.youtube\.com\/youtubei\/v1\//,
   /^https:\/\/www\.youtube\.com\/api\/jnn\//,
+  /^https:\/\/(music|www)\.youtube\.com\/(sw\.js_data|iframe_api)(\?|$)/,
+  /^https:\/\/(music|www)\.youtube\.com\/s\/player\//,
 ];
 
 const STRIPPED_HEADERS = new Set([
@@ -78,7 +80,10 @@ export default async function handler(req: IncomingMessage & { body?: unknown },
     const upstream = await fetch(targetUrl, { method, headers, body });
     const responseHeaders: Record<string, string> = {};
     upstream.headers.forEach((value, key) => {
-      responseHeaders[key] = value;
+      const lower = key.toLowerCase();
+      if (lower !== 'content-encoding' && lower !== 'content-length' && lower !== 'transfer-encoding') {
+        responseHeaders[key] = value;
+      }
     });
 
     const contentType = upstream.headers.get('content-type') ?? '';

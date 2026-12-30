@@ -110,7 +110,8 @@ class IframePlayerController {
       return;
     }
     if (this.host === host && this.player) return;
-    this.destroy();
+    // Tear down any previous player instance without clearing `this.pending`.
+    this.teardownPlayer();
     this.host = host;
 
     const target = this.pending;
@@ -249,6 +250,7 @@ class IframePlayerController {
   }
 
   play(): void {
+    if (this.pending) this.pending.autoplay = true;
     if (!this.player || !this.ready) return;
     this.pausedState = false;
     this.sampledAtMs = performance.now();
@@ -299,12 +301,7 @@ class IframePlayerController {
     return { sec, paused: false, duration: this.durationSec };
   }
 
-  stop(): void {
-    this.pending = null;
-    this.currentVideoId = null;
-    this.pausedState = true;
-    this.sampledSec = 0;
-    this.durationSec = 0;
+  private teardownPlayer(): void {
     if (this.pollTimer) {
       clearInterval(this.pollTimer);
       this.pollTimer = null;
@@ -318,6 +315,15 @@ class IframePlayerController {
       this.player = null;
     }
     this.ready = false;
+  }
+
+  stop(): void {
+    this.pending = null;
+    this.currentVideoId = null;
+    this.pausedState = true;
+    this.sampledSec = 0;
+    this.durationSec = 0;
+    this.teardownPlayer();
   }
 
   destroy(): void {

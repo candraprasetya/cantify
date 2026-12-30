@@ -77,7 +77,7 @@ export function YoutubeIframeFallback() {
         className={
           showVideo
             ? 'aspect-video w-full overflow-hidden rounded-[14px] bg-black'
-            : 'pointer-events-none fixed bottom-0 left-0 size-px overflow-hidden opacity-0'
+            : 'pointer-events-none fixed bottom-0 left-0 h-[112px] w-[200px] overflow-hidden opacity-[0.001]'
         }
       >
         <div ref={hostRef} className="size-full" />
