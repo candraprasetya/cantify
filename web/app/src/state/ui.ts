@@ -4,6 +4,15 @@ export type SidePanel = 'up-next' | 'lyrics' | 'playlists' | null;
 export type ThemePreference = 'system' | 'light' | 'dark';
 
 const THEME_KEY = 'cantify:theme';
+const SIDEBAR_KEY = 'cantify:sidebar-collapsed';
+
+function readSidebarCollapsed(): boolean {
+  try {
+    return localStorage.getItem(SIDEBAR_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
 
 function readTheme(): ThemePreference {
   const saved = localStorage.getItem(THEME_KEY);
@@ -28,6 +37,10 @@ interface UiState {
   /** The sidebar as a drawer, below 484px where it's otherwise hidden. */
   drawerOpen: boolean;
   setDrawerOpen: (open: boolean) => void;
+  /** Desktop sidebar collapse/hide state for immersive listening. */
+  sidebarCollapsed: boolean;
+  setSidebarCollapsed: (collapsed: boolean) => void;
+  toggleSidebar: () => void;
   /** The extension install banner, dismissed for this tab only. */
   installBannerDismissed: boolean;
   dismissInstallBanner: () => void;
@@ -46,6 +59,25 @@ export const useUi = create<UiState>()((set) => ({
   setFullScreen: (fullScreen) => set({ fullScreen }),
   drawerOpen: false,
   setDrawerOpen: (drawerOpen) => set({ drawerOpen }),
+  sidebarCollapsed: readSidebarCollapsed(),
+  setSidebarCollapsed: (sidebarCollapsed) => {
+    try {
+      localStorage.setItem(SIDEBAR_KEY, sidebarCollapsed ? '1' : '0');
+    } catch {
+      // Ignore storage errors in private browsing.
+    }
+    set({ sidebarCollapsed });
+  },
+  toggleSidebar: () =>
+    set((s) => {
+      const next = !s.sidebarCollapsed;
+      try {
+        localStorage.setItem(SIDEBAR_KEY, next ? '1' : '0');
+      } catch {
+        // Ignore storage errors in private browsing.
+      }
+      return { sidebarCollapsed: next };
+    }),
   installBannerDismissed: sessionStorage.getItem(BANNER_KEY) === '1',
   dismissInstallBanner: () => {
     sessionStorage.setItem(BANNER_KEY, '1');

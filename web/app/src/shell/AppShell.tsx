@@ -74,6 +74,7 @@ export function AppShell() {
   // Counts this tab in the "listening now" figure beside the phone and PC apps.
   useEffect(() => startLivePresence(), []);
   const fullScreen = useUi((s) => s.fullScreen);
+  const sidebarCollapsed = useUi((s) => s.sidebarCollapsed);
 
   return (
     <div className="grid h-full grid-rows-[minmax(0,1fr)]">
@@ -84,7 +85,9 @@ export function AppShell() {
         {/* The page scrolls under the fixed sidebar and the floating player. */}
         <main
           id="scrollable-page"
-          className="absolute inset-0 overflow-x-hidden overflow-y-auto pl-(--web-navigation-width) [scrollbar-gutter:stable] data-tint:bg-(--page-tint) data-tint:transition-[background-color] data-tint:duration-300 data-tint:ease-in max-sm:pt-[calc(var(--mobile-top-bar-height)+16px+env(safe-area-inset-top))] max-sm:pl-0"
+          className={`absolute inset-0 overflow-x-hidden overflow-y-auto [scrollbar-gutter:stable] transition-[padding] duration-[420ms] ease-[cubic-bezier(0.16,1,0.3,1)] data-tint:bg-(--page-tint) data-tint:transition-[background-color,padding] data-tint:duration-300 data-tint:ease-in max-sm:pt-[calc(var(--mobile-top-bar-height)+16px+env(safe-area-inset-top))] max-sm:pl-0 ${
+            sidebarCollapsed ? 'pl-0' : 'pl-(--web-navigation-width)'
+          }`}
         >
           {/* Clears the floating pill on desktop, and the Liquid Glass mini-player + tab bar on mobile. */}
           <div className="app-intro-stage min-h-full pb-[calc(var(--player-pill-height)+var(--player-bottom-offset)+40px)] max-sm:pb-[calc(148px+env(safe-area-inset-bottom))]">

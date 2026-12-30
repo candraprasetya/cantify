@@ -1,4 +1,4 @@
-import { ListMusic, Moon, Plus, Settings, Smartphone, Sun } from 'lucide-react';
+import { ListMusic, Moon, PanelLeftClose, PanelLeftOpen, Plus, Settings, Smartphone, Sun, X } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { MdOutlineExtension } from 'react-icons/md';
 import { PrefetchLink, PrefetchNavLink } from '@/components/PrefetchLink';
@@ -218,10 +218,12 @@ function SpotifyNav({ onNavigate }: { onNavigate: () => void }) {
   );
 }
 
-/** The left glass sidebar (report §1). */
+/** The left floating Liquid Glass sidebar, collapsible on desktop and a blurred drawer on mobile. */
 export function Sidebar() {
   const drawerOpen = useUi((s) => s.drawerOpen);
   const setDrawerOpen = useUi((s) => s.setDrawerOpen);
+  const sidebarCollapsed = useUi((s) => s.sidebarCollapsed);
+  const toggleSidebar = useUi((s) => s.toggleSidebar);
   const update = useExtensionUpdate();
   const signedIn = useSignedIn();
   const spotifySignedIn = useSpotifySignedIn();
@@ -243,25 +245,61 @@ export function Sidebar() {
 
   return (
     <>
-      {/* Below 484px the sidebar is a drawer opened from the top bar's menu button. */}
+      {sidebarCollapsed && (
+        <button
+          type="button"
+          onClick={toggleSidebar}
+          aria-label="Show sidebar"
+          title="Show sidebar"
+          className="liquid-glass liquid-press fixed top-3.5 left-4 z-(--z-web-chrome) hidden h-10 items-center gap-2 rounded-full px-3 text-primary shadow-glass transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-[1.03] active:scale-[0.97] sm:inline-flex"
+        >
+          <PanelLeftOpen size={17} strokeWidth={1.9} className="text-key" />
+          <LogoMark size={20} className="text-key" />
+        </button>
+      )}
       <nav
-        className="app-intro-sidebar absolute inset-y-0 left-0 z-(--z-web-chrome) flex w-(--web-navigation-width) flex-col border-r border-divider bg-page/90 backdrop-blur-md max-sm:w-[min(300px,82vw)] max-sm:-translate-x-full max-sm:shadow-glass max-sm:transition-transform max-sm:duration-(--duration-panel) max-sm:ease-panel max-sm:data-[open=true]:translate-none"
+        className={`liquid-glass app-intro-sidebar fixed top-3 bottom-3 left-3 z-(--z-web-chrome) flex w-[calc(var(--web-navigation-width)-16px)] flex-col overflow-hidden rounded-[28px] shadow-glass transition-[transform,opacity] duration-[420ms] ease-[cubic-bezier(0.16,1,0.3,1)] max-sm:w-[min(304px,84vw)] max-sm:pb-[env(safe-area-inset-bottom)] ${
+          sidebarCollapsed
+            ? 'sm:pointer-events-none sm:-translate-x-[calc(100%+24px)] sm:opacity-0'
+            : 'sm:translate-x-0 sm:opacity-100'
+        } ${
+          drawerOpen
+            ? 'max-sm:translate-x-0 max-sm:opacity-100'
+            : 'max-sm:pointer-events-none max-sm:-translate-x-[calc(100%+24px)] max-sm:opacity-0'
+        }`}
         data-open={drawerOpen}
         aria-label="Main"
       >
-        <div className="mt-2 flex h-16 items-center px-5">
-          <PrefetchLink to="/home" className="inline-flex items-center gap-2.5 rounded-full focus-visible:outline-2" aria-label="Cantify, Home" onClick={close}>
+        <div className="mt-1 flex h-14 shrink-0 items-center justify-between px-4">
+          <PrefetchLink to="/home" className="inline-flex items-center gap-2.5 rounded-full py-1 pl-1 focus-visible:outline-2" aria-label="Cantify, Home" onClick={close}>
             <LogoMark size={24} className="text-key" />
             <span className="font-[Montserrat,DM_Sans,sans-serif] text-[19px] leading-[24px] font-medium tracking-[-0.02em] text-primary">Cantify</span>
           </PrefetchLink>
+          <button
+            type="button"
+            onClick={toggleSidebar}
+            aria-label="Hide sidebar"
+            title="Hide sidebar"
+            className="liquid-press hidden size-8 place-items-center rounded-full text-secondary transition-colors hover:bg-quinary hover:text-primary sm:grid"
+          >
+            <PanelLeftClose size={17} strokeWidth={1.85} />
+          </button>
+          <button
+            type="button"
+            onClick={close}
+            aria-label="Close menu"
+            className="liquid-press grid size-8 place-items-center rounded-full text-secondary transition-colors hover:bg-quinary hover:text-primary sm:hidden"
+          >
+            <X size={17} strokeWidth={1.9} />
+          </button>
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto px-3 [scrollbar-width:none]">
+        <div className="min-h-0 flex-1 overflow-y-auto px-2.5 [scrollbar-width:none]">
           <NavList items={PRIMARY} onNavigate={close} />
           <LocalPlaylistsNav onNavigate={close} />
           {signedIn && <LibraryNav onNavigate={close} />}
           {spotifySignedIn && <SpotifyNav onNavigate={close} />}
         </div>
-        <div className="flex flex-col gap-2 border-t border-divider px-3 pt-3 pb-4">
+        <div className="flex shrink-0 flex-col gap-0.5 border-t border-divider/70 px-2.5 pt-2.5 pb-3">
           <PrefetchNavLink to="/extension" className={item} onClick={close}>
             <span className={icon}>
               <MdOutlineExtension size={18} />
@@ -301,7 +339,13 @@ export function Sidebar() {
           </PrefetchNavLink>
         </div>
       </nav>
-      {drawerOpen && <div className="absolute inset-0 z-[calc(var(--z-web-chrome)-1)] hidden bg-scrim max-sm:block" onClick={close} aria-hidden="true" />}
+      {drawerOpen && (
+        <div
+          className="fixed inset-0 z-[calc(var(--z-web-chrome)-1)] hidden bg-black/25 backdrop-blur-[6px] transition-opacity duration-300 max-sm:block"
+          onClick={close}
+          aria-hidden="true"
+        />
+      )}
       <InstallPwaModal open={installOpen} onClose={() => setInstallOpen(false)} isIos={pwa.isIos} />
     </>
   );
