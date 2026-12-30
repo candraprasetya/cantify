@@ -64,8 +64,10 @@ export function PlaylistSkeleton() {
 export function ArtistSkeleton() {
   return (
     <div aria-busy="true">
-      {/* The artist hero is ~1.93:1 of the content column (604px tall at 1165px). */}
-      <SkeletonBlock className="aspect-[1165/604] max-h-[70vh] w-full" radius={0} />
+      {/* Matches ArtistPage's rounded editorial hero stage */}
+      <div className="mx-(--body-gutter) mt-3 mb-2 max-sm:mx-3 max-sm:mt-0">
+        <SkeletonBlock className="aspect-[1165/604] max-h-[62vh] w-full rounded-[28px] max-sm:rounded-[22px]" />
+      </div>
       <ShelfSkeleton kind="tracks" />
       <ShelfSkeleton kind="square" />
       <ShelfSkeleton kind="square" />
