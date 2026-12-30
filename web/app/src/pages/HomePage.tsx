@@ -73,22 +73,22 @@ function DeepSeekHero() {
   return (
     <section className="deepseek-hero-bg border-b border-divider px-(--body-gutter) pt-12 pb-14 max-sm:pt-8 max-sm:pb-10">
       <div className="mx-auto flex max-w-[880px] flex-col items-center text-center">
-        <div className="mb-4 inline-flex items-center gap-1.5 type-callout text-tertiary">
+        <div className="hero-stagger-1 mb-4 inline-flex items-center gap-1.5 type-callout text-tertiary">
           <Sparkles size={13} className="text-key" />
           <span>{extReady ? 'Cantify Extension connected · Studio Audio' : 'Inspired by BitChord · Instant Playback & Synced Lyrics'}</span>
         </div>
 
-        <h1 className="deepseek-headline text-[44px] leading-[1.2] font-normal tracking-[-0.02em] max-sm:text-[32px]">
+        <h1 className="hero-stagger-2 deepseek-headline text-[44px] leading-[1.2] font-normal tracking-[-0.02em] max-sm:text-[32px]">
           Listen without the noise
         </h1>
-        <p className="mt-3 max-w-[540px] type-body-tall text-secondary">
+        <p className="hero-stagger-2 mt-3 max-w-[540px] type-body-tall text-secondary">
           A quiet studio player for YouTube Music, Spotify playlists, and word-synced lyrics.
         </p>
 
         {/* DeepSeek Frosted Prompt Card */}
         <form
           onSubmit={onSubmit}
-          className="deepseek-prompt-card mt-8 w-full rounded-[24px] p-3 text-left transition-shadow focus-within:ring-2 focus-within:ring-(--keyColor-focus-color)"
+          className="hero-stagger-3 deepseek-prompt-card mt-8 w-full rounded-[24px] p-3 text-left transition-shadow focus-within:ring-2 focus-within:ring-(--keyColor-focus-color)"
         >
           <div className="flex items-start gap-2 px-2 pt-1 pb-3">
             <Search size={18} className="mt-1 shrink-0 text-tertiary" />
@@ -128,7 +128,7 @@ function DeepSeekHero() {
         </form>
 
         {/* Three DeepSeek Glass Pills */}
-        <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+        <div className="hero-stagger-4 mt-5 flex flex-wrap items-center justify-center gap-3">
           <PrefetchLink
             to="/playlists"
             className="deepseek-glass-pill inline-flex h-11 items-center gap-2 rounded-pill px-5 text-[15px] font-medium transition-colors"

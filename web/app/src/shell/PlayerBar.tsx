@@ -59,7 +59,8 @@ export function PlayerBar() {
       data-panel-open={sidePanel !== null}
     >
       <div
-        className="deepseek-prompt-card group/pill pointer-events-auto relative grid h-(--player-pill-height) w-[min(680px,100%)] grid-cols-[184px_minmax(180px,439px)_minmax(57px,auto)] items-center rounded-[24px] px-4"
+        className="deepseek-prompt-card app-intro-pill player-pill-playing group/pill pointer-events-auto relative grid h-(--player-pill-height) w-[min(680px,100%)] grid-cols-[184px_minmax(180px,439px)_minmax(57px,auto)] items-center rounded-[24px] px-4 transition-shadow duration-300"
+        data-playing={playing || undefined}
         role="region"
         aria-label="Player"
       >

@@ -61,8 +61,10 @@ function PlayPlatter({ item }: { item: MusicItem }) {
 function LockupArtwork({ item, width, aspect }: { item: MusicItem; width: number; aspect: number }) {
   const href = hrefFor(item);
   return (
-    <div className="group/art relative rounded-artwork-md">
-      <Artwork src={item.thumbnail} displayWidth={width} aspect={aspect} radius="var(--radius-artwork-medium)" />
+    <div className="group/art relative overflow-hidden rounded-[12px] transition-shadow duration-300 hover:shadow-[0_10px_28px_rgba(21,36,67,0.14)]">
+      <div className="transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/art:scale-[1.04]">
+        <Artwork src={item.thumbnail} displayWidth={width} aspect={aspect} radius="12px" />
+      </div>
       {href ? (
         <PrefetchLink to={href} className={overlayLink} aria-label={item.title} />
       ) : (

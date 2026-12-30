@@ -577,6 +577,102 @@
     }
   }
 
+  /* ---- Cinetic-inspired web choreography: exponential ease-out, long tail ---- */
+  .app-intro-sidebar {
+    animation: intro-sidebar 0.48s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .app-intro-stage {
+    animation: intro-stage 0.52s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .app-intro-pill {
+    animation: intro-pill 0.58s cubic-bezier(0.16, 1, 0.3, 1) 0.08s both;
+  }
+
+  .hero-stagger-1 {
+    animation: hero-rise 0.48s cubic-bezier(0.16, 1, 0.3, 1) 0.04s both;
+  }
+  .hero-stagger-2 {
+    animation: hero-rise 0.52s cubic-bezier(0.16, 1, 0.3, 1) 0.09s both;
+  }
+  .hero-stagger-3 {
+    animation: hero-rise 0.56s cubic-bezier(0.16, 1, 0.3, 1) 0.14s both;
+  }
+  .hero-stagger-4 {
+    animation: hero-rise 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.19s both;
+  }
+
+  /* Live playing aura on the floating PlayerBar pill */
+  .player-pill-playing[data-playing='true'] {
+    box-shadow:
+      0 12px 36px rgba(91, 141, 239, 0.18),
+      0 0 0 1px rgba(91, 141, 239, 0.28),
+      inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    animation: pill-breathe 3.2s ease-in-out infinite;
+  }
+  :root[data-theme='dark'] .player-pill-playing[data-playing='true'] {
+    box-shadow:
+      0 16px 48px rgba(91, 141, 239, 0.22),
+      0 0 0 1px rgba(91, 141, 239, 0.38);
+  }
+
+  @keyframes intro-sidebar {
+    from {
+      opacity: 0;
+      transform: translateX(-14px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes intro-stage {
+    from {
+      opacity: 0;
+      transform: translateY(10px) scale(0.992);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes intro-pill {
+    from {
+      opacity: 0;
+      transform: translateY(22px) scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes hero-rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes pill-breathe {
+    0%,
+    100% {
+      box-shadow:
+        0 12px 36px rgba(91, 141, 239, 0.16),
+        0 0 0 1px rgba(91, 141, 239, 0.25);
+    }
+    50% {
+      box-shadow:
+        0 16px 44px rgba(91, 141, 239, 0.28),
+        0 0 0 1px rgba(91, 141, 239, 0.42);
+    }
+  }
+
   @keyframes liquid-rise {
     from {
       opacity: 0;

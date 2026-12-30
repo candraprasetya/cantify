@@ -116,6 +116,7 @@ export function Lcd() {
 
   const { videoId, title, artist } = nowPlaying;
   const album = track?.album ?? null;
+  const playing = status === 'playing' || status === 'buffering';
   return (
     <div
       className={`group/lcd relative grid h-full items-center gap-x-2 pb-1.5 ${video ? 'grid-cols-[60px_minmax(0,1fr)]' : 'grid-cols-[34px_minmax(0,1fr)]'}`}
@@ -123,7 +124,9 @@ export function Lcd() {
       {/* As Apple's: the artwork opens the full-screen player, with an expand glyph on hover. */}
       <button
         // A music video plays here in small, at 16:9.
-        className={`group/art relative block h-[34px] overflow-hidden rounded-[6px] bg-joe p-0 transition-[filter,opacity] ${video ? 'w-[60px] bg-black' : 'w-[34px]'}`}
+        className={`group/art relative block h-[34px] overflow-hidden rounded-[7px] bg-joe p-0 transition-[transform,filter,opacity,box-shadow] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+          playing ? 'scale-[1.04] shadow-[0_3px_10px_rgba(91,141,239,0.3)]' : 'scale-100'
+        } ${video ? 'w-[60px] bg-black' : 'w-[34px]'}`}
         aria-label="Open full screen player"
         onClick={() => openFullScreen(true)}
       >
