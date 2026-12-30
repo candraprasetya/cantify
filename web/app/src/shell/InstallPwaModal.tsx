@@ -1,4 +1,5 @@
 import { PlusSquare, Share, Smartphone, X } from 'lucide-react';
+import { createPortal } from 'react-dom';
 import { LogoMark } from '@/components/icons/LogoMark';
 
 export function InstallPwaModal({
@@ -12,16 +13,16 @@ export function InstallPwaModal({
 }) {
   if (!open) return null;
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4 backdrop-blur-md animate-[fade-in_0.2s_ease-out]"
+      className="fixed inset-0 z-(--z-modal) flex items-center justify-center bg-black/65 p-4 backdrop-blur-xl animate-[fade-in_0.2s_ease-out]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="cantify-install-title"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-[400px] overflow-hidden rounded-[24px] border border-white/15 bg-elevated p-6 shadow-[0_24px_60px_rgba(0,0,0,0.45)]"
+        className="liquid-glass liquid-rise w-full max-w-[400px] overflow-hidden rounded-[24px] p-6 shadow-[0_24px_60px_rgba(0,0,0,0.45)]"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-4 flex items-center justify-between">
@@ -83,11 +84,12 @@ export function InstallPwaModal({
         <button
           type="button"
           onClick={onClose}
-          className="mt-5 w-full rounded-[9999px] bg-button-pill-bg py-2.5 text-[14px] font-semibold text-button-pill-fg transition-transform active:scale-[0.98]"
+          className="mt-5 w-full rounded-[9999px] bg-pill-bg py-2.5 text-[14px] font-semibold text-pill transition-transform active:scale-[0.98]"
         >
           Got it
         </button>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

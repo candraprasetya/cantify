@@ -202,10 +202,22 @@ export function getMixBeat(): { phase: number | null } | null {
   return graph?.dj.mixBeat() ?? null;
 }
 
+const IS_IOS =
+  typeof navigator !== 'undefined' &&
+  (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+
 // 1-sample silent PCM WAV for synchronous iOS Safari / iOS PWA <audio> gesture unlock.
 const SILENT_UNLOCK_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
 let prebuiltAudio: [HTMLAudioElement, HTMLAudioElement] | null = null;
 const unlockedAudio = new WeakSet<HTMLAudioElement>();
+let gestureListenersRemoved = false;
+
+function removeGestureUnlockListeners(handler: () => void): void {
+  if (gestureListenersRemoved || typeof window === 'undefined') return;
+  gestureListenersRemoved = true;
+  window.removeEventListener('touchstart', handler);
+  window.removeEventListener('pointerdown', handler);
+}
 
 function ensureAudioElements(): [HTMLAudioElement, HTMLAudioElement] {
   if (prebuiltAudio) return prebuiltAudio;
@@ -243,9 +255,8 @@ function unlockAudioOnGesture(): void {
         .then(() => {
           if (audio.src === SILENT_UNLOCK_WAV) {
             audio.pause();
-            audio.removeAttribute('src');
-            audio.load();
           }
+          removeGestureUnlockListeners(onceUnlock);
         })
         .catch(() => {
           unlockedAudio.delete(audio);
@@ -254,12 +265,11 @@ function unlockAudioOnGesture(): void {
   }
 }
 
+function onceUnlock(): void {
+  unlockAudioOnGesture();
+}
+
 if (typeof window !== 'undefined') {
-  const onceUnlock = () => {
-    unlockAudioOnGesture();
-    window.removeEventListener('touchstart', onceUnlock);
-    window.removeEventListener('pointerdown', onceUnlock);
-  };
   window.addEventListener('touchstart', onceUnlock, { passive: true });
   window.addEventListener('pointerdown', onceUnlock, { passive: true });
 }
@@ -858,9 +868,20 @@ async function startAt(at: number, { startSec = 0, auto = false, autoplay = true
   if (!entry) return;
   cancelCrossfade();
   const token = ++loadToken;
-  iframePlayer.stop();
   syncBackgroundKeepAlive(false);
 
+  // On iOS without the extension, /api/yt returns IP-bound googlevideo URLs
+  // that 403 on direct <audio>, and there is no MSE. Use the YouTube IFrame
+  // player directly and keep its instance alive across tracks so autoplay works
+  // after the user's first tap.
+  if (IS_IOS && !extensionReady()) {
+    usePlayer.setState({ index: at, nowPlaying: hintOf(entry.track), playbackMode: 'iframe', status: autoplay ? 'loading' : 'paused', error: null });
+    updateMediaSession(usePlayer.getState().nowPlaying);
+    await activateIframeFallback(entry.track.videoId, { startSec, autoplay, auto });
+    return;
+  }
+
+  iframePlayer.stop();
   usePlayer.setState({ index: at, nowPlaying: hintOf(entry.track), playbackMode: 'audio', status: 'loading', error: null });
   updateMediaSession(usePlayer.getState().nowPlaying);
   try {

@@ -1,6 +1,7 @@
-import { lazy, Suspense, type ComponentType, type ReactNode } from 'react';
+import { Suspense, type ComponentType, type ReactNode } from 'react';
 import { matchPath } from 'react-router';
 import { prefetchPageData } from '@/data/music/queries';
+import { lazyWithRetry } from '@/lib/chunkRecovery';
 import {
   AlbumSkeleton,
   ArtistSkeleton,
@@ -47,7 +48,7 @@ export const pages: PageRoute[] = [
 export const notFound: PageRoute = { path: '*', load: () => import('@/pages/NotFoundPage'), skeleton: <PlainSkeleton /> };
 
 export function pageElement({ load, skeleton }: PageRoute) {
-  const Page = lazy(load);
+  const Page = lazyWithRetry(load);
   return (
     <Suspense fallback={skeleton}>
       <Page />

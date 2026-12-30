@@ -512,22 +512,32 @@ export class YouTubeEngine {
       : { label: 'unknown', stats: { codec: null, itag: null, bitrateKbps: null, sampleRateHz: null, channels: null } };
   }
 
-  /** Resolves once the element has data to play, or rejects after the timeout. */
+  /** Resolves once the element has data to play, or rejects on error or timeout. */
   private firstAudio(generation: number): Promise<void> {
     const audio = this.audio;
     if (audio.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) return Promise.resolve();
     return new Promise((resolve, reject) => {
-      const done = () => {
+      const cleanup = () => {
         clearTimeout(timer);
         audio.removeEventListener('canplay', done);
+        audio.removeEventListener('error', onError);
+      };
+      const done = () => {
+        cleanup();
         if (generation !== this.generation) reject(new SupersededError('Replaced by a newer load'));
         else resolve();
       };
+      const onError = () => {
+        cleanup();
+        if (generation !== this.generation) reject(new SupersededError('Replaced by a newer load'));
+        else reject(new Error(audio.error?.message || `audio load failed (code ${audio.error?.code ?? 'unknown'})`));
+      };
       const timer = setTimeout(() => {
-        audio.removeEventListener('canplay', done);
+        cleanup();
         reject(new Error(`no audio within ${FIRST_AUDIO_TIMEOUT_MS / 1000}s`));
       }, FIRST_AUDIO_TIMEOUT_MS);
       audio.addEventListener('canplay', done);
+      audio.addEventListener('error', onError);
     });
   }
 

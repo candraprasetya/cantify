@@ -1,10 +1,11 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { Suspense, useEffect } from 'react';
+import { lazyWithRetry } from '@/lib/chunkRecovery';
 import { useUi } from '@/state/ui';
 import { PlaylistPanel } from './PlaylistPanel';
 import { UpNext } from './UpNext';
 
 // am-lyrics is large; it loads the first time the panel opens (prompt §3).
-const LyricsPanel = lazy(() => import('./LyricsPanel').then((m) => ({ default: m.LyricsPanel })));
+const LyricsPanel = lazyWithRetry(() => import('./LyricsPanel').then((m) => ({ default: m.LyricsPanel })));
 
 /** Up Next / Lyrics / Playlists floating Liquid Glass panel. */
 export function SidePanel() {

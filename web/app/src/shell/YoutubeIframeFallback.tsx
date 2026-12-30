@@ -49,8 +49,10 @@ export function YoutubeIframeFallback() {
       }
     >
       {showVideo ? (
-        <div className="mb-1.5 flex items-center justify-between px-1.5">
-          <span className="truncate text-[12px] font-medium text-primary">{nowPlaying.title}</span>
+        <div className="mb-1.5 flex items-center justify-between gap-2 px-1.5">
+          <span className="truncate text-[12px] font-medium text-primary">
+            {IS_IOS && status === 'paused' ? 'Tap video to play on iOS' : nowPlaying.title}
+          </span>
           <div className="flex items-center gap-1">
             <button
               type="button"
@@ -63,8 +65,7 @@ export function YoutubeIframeFallback() {
             <button
               type="button"
               onClick={() => {
-                iframePlayer.stop();
-                usePlayer.setState({ status: 'paused' });
+                iframePlayer.pause();
                 setShowVideo(false);
               }}
               aria-label="Minimize embed player"

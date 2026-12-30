@@ -1,5 +1,5 @@
 import { ChevronRight, Smartphone, Terminal, Users } from 'lucide-react';
-import { lazy, Suspense, useState, type ComponentType, type ReactNode } from 'react';
+import { Suspense, useState, type ComponentType, type ReactNode } from 'react';
 import { MdOutlineExtension } from 'react-icons/md';
 import { SiApplemusic, SiDiscord, SiSpotify, SiYoutubemusic } from 'react-icons/si';
 import { PageHeader } from '@/components/PageHeader';
@@ -17,10 +17,11 @@ import { CROSSFADE_CHOICES, usePlayer } from '@/state/player';
 import { useUi, type ThemePreference } from '@/state/ui';
 import { setVideoQuality, useVideo, type VideoQuality } from '@/state/video';
 import { MAX_PITCH, MIN_PITCH, pitchLabel, useKaraoke } from '@/playback/karaoke';
+import { lazyWithRetry } from '@/lib/chunkRecovery';
 import { AppleMusicIntegration, AppleMusicToggles, CanvasToggle, DiscordIntegration, LyricSourcesAccess, SpotifyIntegration, Toggle } from './IntegrationSettings';
 import { settingsUi } from './settingsStyles';
 
-const LyricsSettings = lazy(() => import('@/shell/LyricsSettings').then((m) => ({ default: m.LyricsSettings })));
+const LyricsSettings = lazyWithRetry(() => import('@/shell/LyricsSettings').then((m) => ({ default: m.LyricsSettings })));
 
 /** An integration's coloured glyph, as on the Extension page. */
 function Glyph({ Icon, color, ink }: { Icon: ComponentType<{ size?: number }>; color: string; ink?: string }) {
