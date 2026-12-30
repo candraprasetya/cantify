@@ -66,33 +66,33 @@
   --z-contextual-menus: 9951;
   --z-modal: 10001;
 
-  /* ---- Colour: light (Liquid Glass Light + Logo Blue #5b8def) ------------- */
+  /* ---- Colour: light (Liquid Glass Light + Brand Blue #0071E3) ------------- */
   color-scheme: light;
 
-  --pageBG: #f4f7fc;
-  --pageBG-rgb: 244, 247, 252;
+  --pageBG: #f5f5f7;
+  --pageBG-rgb: 245, 245, 247;
 
-  --systemPrimary: #152443;
-  --systemSecondary: #4a5974;
-  --systemTertiary: #75839c;
-  --systemQuaternary: rgba(21, 36, 67, 0.1);
-  --systemQuinary: rgba(21, 36, 67, 0.05);
+  --systemPrimary: #1d1d1f;
+  --systemSecondary: #515154;
+  --systemTertiary: #6e6e73;
+  --systemQuaternary: rgba(29, 29, 31, 0.1);
+  --systemQuinary: rgba(29, 29, 31, 0.05);
 
   --systemPrimary-onDark: #ffffff;
   --systemSecondary-onDark: #a3b1c6;
   --systemTertiary-onDark: #858585;
 
-  --keyColor: #5b8def;
-  --keyColor-rgb: 91, 141, 239;
-  --keyColor-rollover: #477ae0;
-  --keyColor-pressed: #3667cc;
-  --keyColorBG: #5b8def;
-  --selectionColor: #5b8def;
-  --keyColor-focus-color: rgba(91, 141, 239, 0.45);
+  --keyColor: #0071e3;
+  --keyColor-rgb: 0, 113, 227;
+  --keyColor-rollover: #0062c4;
+  --keyColor-pressed: #0051a8;
+  --keyColorBG: #0071e3;
+  --selectionColor: #0071e3;
+  --keyColor-focus-color: rgba(0, 113, 227, 0.45);
 
   --systemRed: #ff3b30;
   --systemGreen: #28cd41;
-  --systemBlue: #5b8def;
+  --systemBlue: #0071e3;
   --systemGray: #8e8e93;
   --systemGray2: #aeaeb2;
   --systemGray3: #c7c7cc;
@@ -100,26 +100,26 @@
   --systemGray5: #e5e5ea;
   --systemGray6: #f2f2f7;
 
-  --labelDivider: rgba(21, 36, 67, 0.08);
-  --vibrantDivider: rgba(91, 141, 239, 0.22);
+  --labelDivider: rgba(29, 29, 31, 0.08);
+  --vibrantDivider: rgba(0, 113, 227, 0.2);
 
-  --glassMaterialBackground: rgba(255, 255, 255, 0.72);
-  --glassMaterialShadowColor: rgba(21, 36, 67, 0.1);
+  --glassMaterialBackground: rgba(255, 255, 255, 0.74);
+  --glassMaterialShadowColor: rgba(0, 0, 0, 0.08);
   --glassMaterialInnerStroke: rgba(255, 255, 255, 0.9);
   --glassMaterialInnerStrokeAlpha: 0.85;
   --glassMaterialBackdropFilter: saturate(190%) blur(22px);
 
-  --systemStandardThinMaterialSover: rgba(244, 248, 255, 0.72);
+  --systemStandardThinMaterialSover: rgba(245, 245, 247, 0.74);
   --systemStandardThickMaterialSover: rgba(255, 255, 255, 0.88);
-  --systemHeaderMaterialSover: rgba(244, 247, 252, 0.86);
+  --systemHeaderMaterialSover: rgba(245, 245, 247, 0.86);
 
-  --navSidebarSelectedState: rgba(91, 141, 239, 0.15);
-  --tracklistHoverColor: rgba(91, 141, 239, 0.08);
-  --shelfBG: rgba(255, 255, 255, 0.65);
-  --opaqueShelfBG: rgba(255, 255, 255, 0.86);
-  --footerBg: #f4f7fc;
-  --lockupHoverBGColor: rgba(21, 36, 67, 0.25);
-  --genericJoeColor: #e8eef8;
+  --navSidebarSelectedState: rgba(0, 113, 227, 0.12);
+  --tracklistHoverColor: rgba(0, 113, 227, 0.06);
+  --shelfBG: rgba(255, 255, 255, 0.68);
+  --opaqueShelfBG: rgba(255, 255, 255, 0.88);
+  --footerBg: #f5f5f7;
+  --lockupHoverBGColor: rgba(29, 29, 31, 0.25);
+  --genericJoeColor: #e8e8ed;
   --modalScrimColor: #00000073;
   --searchBarBorderColor: #00000026;
   --segmentedControlBG: #7676801f;
@@ -165,12 +165,12 @@
     --systemQuaternary: rgba(255, 255, 255, 0.12);
     --systemQuinary: rgba(255, 255, 255, 0.06);
 
-    --keyColor: #5b8def;
-    --keyColor-rgb: 91, 141, 239;
-    --keyColor-rollover: #729ff5;
-    --keyColor-pressed: #477ae0;
-    --keyColorBG: #5b8def;
-    --selectionColor: #254163;
+    --keyColor: #2997ff;
+    --keyColor-rgb: 41, 151, 255;
+    --keyColor-rollover: #4da8ff;
+    --keyColor-pressed: #0071e3;
+    --keyColorBG: #0071e3;
+    --selectionColor: #0051a8;
 
     --systemRed: #ff453a;
     --systemGreen: #32d74b;
@@ -228,12 +228,12 @@
   --systemQuaternary: rgba(255, 255, 255, 0.12);
   --systemQuinary: rgba(255, 255, 255, 0.06);
 
-  --keyColor: #5b8def;
-  --keyColor-rgb: 91, 141, 239;
-  --keyColor-rollover: #729ff5;
-  --keyColor-pressed: #477ae0;
-  --keyColorBG: #5b8def;
-  --selectionColor: #254163;
+  --keyColor: #2997ff;
+  --keyColor-rgb: 41, 151, 255;
+  --keyColor-rollover: #4da8ff;
+  --keyColor-pressed: #0071e3;
+  --keyColorBG: #0071e3;
+  --selectionColor: #0051a8;
 
   --systemRed: #ff453a;
   --systemGreen: #32d74b;
