@@ -673,6 +673,51 @@
     }
   }
 
+  /* Intuitive stream loading / buffering shimmer */
+  .player-pill-playing[data-loading='true']::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(
+      105deg,
+      transparent 20%,
+      rgba(0, 113, 227, 0.12) 45%,
+      rgba(255, 255, 255, 0.35) 50%,
+      rgba(0, 113, 227, 0.12) 55%,
+      transparent 80%
+    );
+    background-size: 200% 100%;
+    animation: pill-shimmer 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+
+  .scrubber-loading {
+    background: linear-gradient(90deg, transparent 0%, var(--keyColor) 50%, transparent 100%);
+    animation: scrubber-slide 1.15s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+
+  @keyframes pill-shimmer {
+    0% {
+      background-position: 150% 0;
+    }
+    100% {
+      background-position: -50% 0;
+    }
+  }
+
+  @keyframes scrubber-slide {
+    0% {
+      transform: translateX(-100%) scaleX(0.45);
+    }
+    50% {
+      transform: translateX(0%) scaleX(0.75);
+    }
+    100% {
+      transform: translateX(100%) scaleX(0.45);
+    }
+  }
+
   @keyframes liquid-rise {
     from {
       opacity: 0;

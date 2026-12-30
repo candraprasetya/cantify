@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, GripVertical, ListMusic, MoreHorizontal, Pencil, Play, Plus, Shuffle, Trash2, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, GripVertical, ListMusic, Loader2, MoreHorizontal, Pencil, Play, Plus, Shuffle, Trash2, X } from 'lucide-react';
 import { useCallback, useState, type FormEvent } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { Menu, MenuItem, MenuSeparator } from '@/components/Menu';
@@ -42,7 +42,8 @@ function LocalPlaylistRow({
   style: React.CSSProperties;
 }) {
   const current = usePlayer((s) => s.nowPlaying?.videoId === track.videoId);
-  const playing = usePlayer((s) => s.nowPlaying?.videoId === track.videoId && (s.status === 'playing' || s.status === 'buffering'));
+  const loading = usePlayer((s) => current && (s.status === 'loading' || s.status === 'buffering'));
+  const playing = usePlayer((s) => current && s.status === 'playing');
   const togglePlay = usePlayer((s) => s.togglePlay);
   const { playNext, addToQueue } = usePlayer.getState();
   const removeTrack = useLocalPlaylists((s) => s.removeTrackFromPlaylist);
@@ -84,14 +85,20 @@ function LocalPlaylistRow({
       <div className="flex min-w-0 items-center gap-3">
         <div className="relative size-10 shrink-0">
           <Artwork src={track.thumbnail} displayWidth={40} radius="var(--radius-artwork-small)" />
-          {current && playing && (
+          {current && (loading || playing) && (
             <span
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 flex items-center justify-center gap-[2px] rounded-artwork-sm bg-black/45 group-hover/row:hidden"
             >
-              <span className="eq-bar h-3 w-[2.5px] rounded-full bg-white" />
-              <span className="eq-bar eq-bar-2 h-3.5 w-[2.5px] rounded-full bg-white" />
-              <span className="eq-bar eq-bar-3 h-2.5 w-[2.5px] rounded-full bg-white" />
+              {loading ? (
+                <Loader2 size={16} strokeWidth={2.4} className="animate-spin text-white" />
+              ) : (
+                <>
+                  <span className="eq-bar h-3 w-[2.5px] rounded-full bg-white" />
+                  <span className="eq-bar eq-bar-2 h-3.5 w-[2.5px] rounded-full bg-white" />
+                  <span className="eq-bar eq-bar-3 h-2.5 w-[2.5px] rounded-full bg-white" />
+                </>
+              )}
             </span>
           )}
           <button

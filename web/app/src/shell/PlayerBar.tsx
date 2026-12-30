@@ -1,4 +1,4 @@
-import { ListMusic, Mic2 } from 'lucide-react';
+import { ListMusic, Loader2, Mic2 } from 'lucide-react';
 import { useState } from 'react';
 import { useKaraoke, MAX_PITCH, MIN_PITCH, pitchLabel } from '@/playback/karaoke';
 import {
@@ -39,7 +39,9 @@ export function PlayerBar() {
     const entry = s.queue[s.index]?.track;
     return entry && entry.videoId === s.nowPlaying?.videoId ? entry : null;
   });
-  const playing = usePlayer((s) => s.status === 'playing' || s.status === 'buffering');
+  const status = usePlayer((s) => s.status);
+  const loading = status === 'loading' || status === 'buffering';
+  const playing = status === 'playing';
   const hasNext = usePlayer((s) => s.index + 1 < s.queue.length || s.repeat !== 'off' || (s.autoplay && s.index >= 0));
   const shuffle = usePlayer((s) => s.shuffle);
   const repeat = usePlayer((s) => s.repeat);
@@ -59,8 +61,9 @@ export function PlayerBar() {
       data-panel-open={sidePanel !== null}
     >
       <div
-        className="liquid-glass app-intro-pill player-pill-playing group/pill pointer-events-auto relative grid h-(--player-pill-height) w-[min(680px,100%)] grid-cols-[184px_minmax(180px,439px)_minmax(57px,auto)] items-center rounded-pill px-5 transition-[transform,box-shadow,background-color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5"
+        className="liquid-glass app-intro-pill player-pill-playing group/pill pointer-events-auto relative grid h-(--player-pill-height) w-[min(680px,100%)] grid-cols-[184px_minmax(180px,439px)_minmax(57px,auto)] items-center overflow-hidden rounded-pill px-5 transition-[transform,box-shadow,background-color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-0.5"
         data-playing={playing || undefined}
+        data-loading={loading || undefined}
         role="region"
         aria-label="Player"
       >
@@ -72,9 +75,21 @@ export function PlayerBar() {
             <button className={transport} disabled={!hasTrack} aria-label="Previous" onClick={previous}>
               <BackwardIcon size={26} />
             </button>
-            <button className={transport} disabled={!hasTrack} aria-label={playing ? 'Pause' : 'Play'} onClick={togglePlay}>
-              <span key={playing ? 'pause' : 'play'} className="transport-glyph grid place-items-center">
-                {playing ? <PauseIcon size={28} /> : <PlayIcon size={28} />}
+            <button
+              className={transport}
+              disabled={!hasTrack}
+              aria-label={loading ? 'Loading track' : playing ? 'Pause' : 'Play'}
+              aria-busy={loading || undefined}
+              onClick={togglePlay}
+            >
+              <span key={loading ? 'load' : playing ? 'pause' : 'play'} className="transport-glyph grid place-items-center">
+                {loading ? (
+                  <Loader2 size={20} strokeWidth={2.4} className="animate-spin text-key" />
+                ) : playing ? (
+                  <PauseIcon size={28} />
+                ) : (
+                  <PlayIcon size={28} />
+                )}
               </span>
             </button>
             <button className={transport} disabled={!hasTrack || !hasNext} aria-label="Next" onClick={next}>

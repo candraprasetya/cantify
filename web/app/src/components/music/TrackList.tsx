@@ -1,4 +1,5 @@
 import { useVirtualizer } from '@tanstack/react-virtual';
+import { Loader2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { PrefetchLink } from '@/components/PrefetchLink';
 import { PauseIcon, PlayIcon } from '@/components/icons/Transport';
@@ -94,7 +95,8 @@ interface RowProps {
 
 function Row({ track, variant, position, fallbackArtwork, onPlayRow }: RowProps) {
   const current = usePlayer((s) => s.nowPlaying?.videoId === track.videoId);
-  const playing = usePlayer((s) => s.nowPlaying?.videoId === track.videoId && (s.status === 'playing' || s.status === 'buffering'));
+  const loading = usePlayer((s) => current && (s.status === 'loading' || s.status === 'buffering'));
+  const playing = usePlayer((s) => current && s.status === 'playing');
   const togglePlay = usePlayer((s) => s.togglePlay);
   const unavailable = track.unavailable;
   const onPlay = () => (unavailable ? undefined : current ? togglePlay() : onPlayRow());
@@ -119,7 +121,9 @@ function Row({ track, variant, position, fallbackArtwork, onPlayRow }: RowProps)
                   className="absolute inset-0 flex items-center justify-center gap-[2px] rounded-artwork-sm bg-[rgb(0_0_0/0.45)] text-white group-hover/row:invisible"
                   aria-label="Now playing"
                 >
-                  {playing ? (
+                  {loading ? (
+                    <Loader2 size={16} strokeWidth={2.4} className="animate-spin" />
+                  ) : playing ? (
                     <>
                       <span className="eq-bar h-3 w-[2.5px] rounded-full bg-white" />
                       <span className="eq-bar eq-bar-2 h-3.5 w-[2.5px] rounded-full bg-white" />
@@ -135,7 +139,9 @@ function Row({ track, variant, position, fallbackArtwork, onPlayRow }: RowProps)
             <span className="type-body text-secondary group-hover/row:invisible">
               {current ? (
                 <span className="flex items-center justify-center gap-[2px] text-key group-hover/row:invisible" aria-label="Now playing">
-                  {playing ? (
+                  {loading ? (
+                    <Loader2 size={14} strokeWidth={2.4} className="animate-spin text-key" />
+                  ) : playing ? (
                     <>
                       <span className="eq-bar h-2.5 w-[2px] rounded-full bg-key-bg" />
                       <span className="eq-bar eq-bar-2 h-3.5 w-[2px] rounded-full bg-key-bg" />

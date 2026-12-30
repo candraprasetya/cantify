@@ -1,4 +1,4 @@
-import { ListMusic, Maximize, Minimize, X } from 'lucide-react';
+import { ListMusic, Loader2, Maximize, Minimize, X } from 'lucide-react';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useLocation } from 'react-router';
 import {
@@ -48,6 +48,7 @@ function useBrowserFullScreen(): boolean {
 /** The seek line under the track's names: thicker on hover, with the times beneath its ends. */
 function Scrubber() {
   const { bar, elapsed, remaining, mixLabel, dragging, handlers } = useScrubber();
+  const loading = usePlayer((s) => s.status === 'loading' || s.status === 'buffering');
   return (
     <div className="group/scrub mt-3.5" data-dragging={dragging || undefined}>
       {/* A taller hit area than the line it carries. */}
@@ -57,6 +58,7 @@ function Scrubber() {
           aria-hidden="true"
         >
           <MixWindowHighlight />
+          {loading && <div className="scrubber-loading absolute inset-0" />}
           <div
             ref={bar}
             className="relative size-full origin-left scale-x-(--progress) bg-secondary transition-[background-color] duration-120 ease-in [--progress:0] group-hover/hit:bg-primary group-data-dragging/scrub:bg-primary"
@@ -83,7 +85,9 @@ const skip = `${transportButton} size-12 text-primary`;
 /** Shuffle, previous, play/pause, next, repeat. No volume: the pill keeps that. */
 function Transport() {
   const hasTrack = usePlayer((s) => s.nowPlaying !== null);
-  const playing = usePlayer((s) => s.status === 'playing' || s.status === 'buffering');
+  const status = usePlayer((s) => s.status);
+  const loading = status === 'loading' || status === 'buffering';
+  const playing = status === 'playing';
   const hasNext = usePlayer((s) => s.index + 1 < s.queue.length || s.repeat !== 'off' || (s.autoplay && s.index >= 0));
   const shuffle = usePlayer((s) => s.shuffle);
   const repeat = usePlayer((s) => s.repeat);
@@ -97,9 +101,21 @@ function Transport() {
       <button className={skip} disabled={!hasTrack} aria-label="Previous" onClick={previous}>
         <BackwardIcon size={40} />
       </button>
-      <button className={`${transportButton} size-14 text-primary`} disabled={!hasTrack} aria-label={playing ? 'Pause' : 'Play'} onClick={togglePlay}>
-        <span key={playing ? 'pause' : 'play'} className="transport-glyph grid place-items-center">
-          {playing ? <PauseIcon size={48} /> : <PlayIcon size={48} />}
+      <button
+        className={`${transportButton} size-14 text-primary`}
+        disabled={!hasTrack}
+        aria-label={loading ? 'Loading track' : playing ? 'Pause' : 'Play'}
+        aria-busy={loading || undefined}
+        onClick={togglePlay}
+      >
+        <span key={loading ? 'load' : playing ? 'pause' : 'play'} className="transport-glyph grid place-items-center">
+          {loading ? (
+            <Loader2 size={30} strokeWidth={2.2} className="animate-spin" />
+          ) : playing ? (
+            <PauseIcon size={48} />
+          ) : (
+            <PlayIcon size={48} />
+          )}
         </span>
       </button>
       <button className={skip} disabled={!hasTrack || !hasNext} aria-label="Next" onClick={next}>

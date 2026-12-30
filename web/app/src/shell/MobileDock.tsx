@@ -1,4 +1,4 @@
-import { Home, ListMusic, Pause, Play, Search, Settings, SkipForward } from 'lucide-react';
+import { Home, ListMusic, Loader2, Pause, Play, Search, Settings, SkipForward } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { PrefetchNavLink } from '@/components/PrefetchLink';
 import { LogoMark } from '@/components/icons/LogoMark';
@@ -25,7 +25,8 @@ export function MobileDock() {
   const { togglePlay, next } = usePlayer.getState();
   const setFullScreen = useUi((s) => s.setFullScreen);
 
-  const playing = status === 'playing' || status === 'buffering';
+  const loading = status === 'loading' || status === 'buffering';
+  const playing = status === 'playing';
 
   useEffect(() => {
     if (!nowPlaying) {
@@ -81,11 +82,18 @@ export function MobileDock() {
             <button
               type="button"
               onClick={togglePlay}
-              aria-label={playing ? 'Pause' : 'Play'}
+              aria-label={loading ? 'Loading track' : playing ? 'Pause' : 'Play'}
+              aria-busy={loading || undefined}
               className="liquid-press grid size-11 place-items-center rounded-full text-primary hover:bg-quinary"
             >
-              <span key={playing ? 'pause' : 'play'} className="transport-glyph grid place-items-center">
-                {playing ? <Pause size={20} fill="currentColor" /> : <Play size={20} fill="currentColor" />}
+              <span key={loading ? 'load' : playing ? 'pause' : 'play'} className="transport-glyph grid place-items-center">
+                {loading ? (
+                  <Loader2 size={19} strokeWidth={2.3} className="animate-spin text-key" />
+                ) : playing ? (
+                  <Pause size={20} fill="currentColor" />
+                ) : (
+                  <Play size={20} fill="currentColor" />
+                )}
               </span>
             </button>
             <button
@@ -103,10 +111,14 @@ export function MobileDock() {
             aria-hidden="true"
             className="pointer-events-none absolute right-3 bottom-0 left-3 h-[2px] overflow-hidden rounded-full bg-quinary"
           >
-            <div
-              className="h-full bg-key-bg transition-[width] duration-300 ease-out"
-              style={{ width: `${progress}%` }}
-            />
+            {loading ? (
+              <div className="scrubber-loading h-full w-full" />
+            ) : (
+              <div
+                className="h-full bg-key-bg transition-[width] duration-300 ease-out"
+                style={{ width: `${progress}%` }}
+              />
+            )}
           </div>
         </div>
       )}

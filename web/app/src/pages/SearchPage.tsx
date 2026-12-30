@@ -1,3 +1,4 @@
+import { Loader2 } from 'lucide-react';
 import { useSearchParams } from 'react-router';
 import { PrefetchLink } from '@/components/PrefetchLink';
 import { PauseIcon, PlayIcon } from '@/components/icons/Transport';
@@ -59,7 +60,8 @@ function TopResult({ item }: { item: MusicItem }) {
   const href = hrefFor(item);
   const playable = item.kind === 'song' || item.kind === 'video';
   const current = usePlayer((s) => playable && s.nowPlaying?.videoId === item.id);
-  const playing = usePlayer((s) => current && (s.status === 'playing' || s.status === 'buffering'));
+  const loading = usePlayer((s) => current && (s.status === 'loading' || s.status === 'buffering'));
+  const playing = usePlayer((s) => current && s.status === 'playing');
   const togglePlay = usePlayer((s) => s.togglePlay);
   const onPlay = () => (current ? togglePlay() : playTrack(item));
 
@@ -75,7 +77,13 @@ function TopResult({ item }: { item: MusicItem }) {
             }`}
           >
             <span className="grid size-10 place-items-center rounded-full bg-key-bg text-white shadow-md transition-transform duration-200 group-hover/top:scale-105">
-              {playing ? <PauseIcon size={18} /> : <PlayIcon size={18} className="translate-x-[1px]" />}
+              {loading ? (
+                <Loader2 size={18} strokeWidth={2.4} className="animate-spin" />
+              ) : playing ? (
+                <PauseIcon size={18} />
+              ) : (
+                <PlayIcon size={18} className="translate-x-[1px]" />
+              )}
             </span>
           </span>
         )}

@@ -192,6 +192,7 @@ const time =
  */
 function Progress() {
   const { bar, elapsed, remaining, dragging, handlers } = useScrubber();
+  const loading = usePlayer((s) => s.status === 'loading' || s.status === 'buffering');
   return (
     // The hit area: taller than the 2px line it carries.
     <div
@@ -207,6 +208,7 @@ function Progress() {
         aria-hidden="true"
       >
         <MixWindowHighlight />
+        {loading && <div className="scrubber-loading absolute inset-0" />}
         <div ref={bar} className="relative size-full origin-left scale-x-(--progress) bg-secondary [--progress:0]" />
       </div>
     </div>
