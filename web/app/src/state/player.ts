@@ -202,17 +202,76 @@ export function getMixBeat(): { phase: number | null } | null {
   return graph?.dj.mixBeat() ?? null;
 }
 
+// 1-sample silent PCM WAV for synchronous iOS Safari / iOS PWA <audio> gesture unlock.
+const SILENT_UNLOCK_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+let prebuiltAudio: [HTMLAudioElement, HTMLAudioElement] | null = null;
+const unlockedAudio = new WeakSet<HTMLAudioElement>();
+
+function ensureAudioElements(): [HTMLAudioElement, HTMLAudioElement] {
+  if (prebuiltAudio) return prebuiltAudio;
+  const mseAvailable = typeof MediaSource !== 'undefined';
+  const createEl = () => {
+    const audio = new Audio();
+    audio.preload = 'auto';
+    audio.setAttribute('playsinline', '');
+    audio.setAttribute('webkit-playsinline', '');
+    // Media from another origin is silent inside an AudioContext unless fetched
+    // with CORS, but on iOS (no MSE) direct <audio> streams may omit CORS headers.
+    if (mseAvailable) audio.crossOrigin = 'anonymous';
+    return audio;
+  };
+  prebuiltAudio = [createEl(), createEl()];
+  return prebuiltAudio;
+}
+
+/**
+ * iOS Safari & iOS PWA require <audio>.play() to be invoked synchronously inside
+ * a user gesture before async stream resolution finishes. Unlocking the pooled
+ * elements with a silent frame lets subsequent async audio.play() calls succeed.
+ */
+function unlockAudioOnGesture(): void {
+  if (typeof window === 'undefined') return;
+  void graph?.ctx.resume();
+  for (const audio of ensureAudioElements()) {
+    if (unlockedAudio.has(audio)) continue;
+    unlockedAudio.add(audio);
+    if (!audio.paused || audio.currentSrc) continue;
+    audio.src = SILENT_UNLOCK_WAV;
+    const p = audio.play();
+    if (p && typeof p.then === 'function') {
+      void p
+        .then(() => {
+          if (audio.src === SILENT_UNLOCK_WAV) {
+            audio.pause();
+            audio.removeAttribute('src');
+            audio.load();
+          }
+        })
+        .catch(() => {
+          unlockedAudio.delete(audio);
+        });
+    }
+  }
+}
+
+if (typeof window !== 'undefined') {
+  const onceUnlock = () => {
+    unlockAudioOnGesture();
+    window.removeEventListener('touchstart', onceUnlock);
+    window.removeEventListener('pointerdown', onceUnlock);
+  };
+  window.addEventListener('touchstart', onceUnlock, { passive: true });
+  window.addEventListener('pointerdown', onceUnlock, { passive: true });
+}
+
 function getDecks(): Promise<Deck[]> {
   decksPromise ??= (async () => {
+    const elements = ensureAudioElements();
     // Shaka, YouTube.js and googlevideo are the heavy part of the app; they
     // load on the first play, not with the page (prompt §3).
     const { YouTubeEngine } = await import('@/playback/youtube/engine');
     decks = [0, 1].map((n) => {
-      const audio = new Audio();
-      audio.preload = 'auto';
-      // Media from another origin is silent inside an AudioContext unless it
-      // is fetched with CORS (prompt §6, the Web Audio caveat).
-      audio.crossOrigin = 'anonymous';
+      const audio = elements[n]!;
       const engine = new YouTubeEngine(audio);
       const deck: Deck = { engine, audio, gain: 1 };
       engine.onFatal = (videoId, message) => {
@@ -564,6 +623,7 @@ export const usePlayer = create<PlayerState>()((set, get) => ({
   },
 
   togglePlay() {
+    unlockAudioOnGesture();
     // A loop mix holds both elements paused: settle it onto a playing song first.
     if (graph?.dj.loopMixing) cancelCrossfade();
     const { nowPlaying, status, index, playbackMode } = get();
@@ -792,6 +852,7 @@ async function activateIframeFallback(
 
 /** Loads queue[at] into the deck in front and plays it. `auto` marks a move the player made on its own. */
 async function startAt(at: number, { startSec = 0, auto = false, autoplay = true } = {}): Promise<void> {
+  if (autoplay) unlockAudioOnGesture();
   const state = usePlayer.getState();
   const entry = state.queue[at];
   if (!entry) return;

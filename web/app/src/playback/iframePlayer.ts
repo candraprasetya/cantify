@@ -186,7 +186,18 @@ class IframePlayerController {
               else event.target.cueVideoById({ videoId: latest.videoId, startSeconds: latest.startSec });
             } else {
               this.applyVolume(initial.volume, initial.muted);
-              if (initial.autoplay) event.target.playVideo();
+              if (initial.autoplay) {
+                event.target.playVideo();
+                // On iOS Safari / PWA, YouTube IFrame autoplay may be blocked silently
+                // at UNSTARTED (-1) or CUED (5); surface 'paused' instead of spinning forever.
+                setTimeout(() => {
+                  const st = this.player?.getPlayerState();
+                  if (!this.userPaused && (st === -1 || st === 5)) {
+                    this.pausedState = true;
+                    this.callbacks?.onStatus('paused');
+                  }
+                }, 1200);
+              }
             }
             this.startPolling();
           },

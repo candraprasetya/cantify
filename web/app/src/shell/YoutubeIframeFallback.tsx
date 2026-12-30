@@ -9,9 +9,14 @@ import { usePlayer } from '@/state/player';
  * Hidden visually by default (1x1 opacity-0) so the player feels like a pure
  * music player while Play/Pause, Scrubber, and Lyrics Auto-Sync stay live.
  */
+const IS_IOS =
+  typeof navigator !== 'undefined' &&
+  (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+
 export function YoutubeIframeFallback() {
   const nowPlaying = usePlayer((s) => s.nowPlaying);
   const playbackMode = usePlayer((s) => s.playbackMode);
+  const status = usePlayer((s) => s.status);
   const [showVideo, setShowVideo] = useState(false);
   const hostRef = useRef<HTMLDivElement>(null);
   const active = playbackMode === 'iframe' && !!nowPlaying?.videoId;
@@ -24,6 +29,14 @@ export function YoutubeIframeFallback() {
     }
     void iframePlayer.attachHost(hostRef.current);
   }, [active]);
+
+  // On iOS Safari/PWA, if iframe autoplay is blocked at paused, surface the
+  // compact embed so the user can tap Play directly on the YouTube player.
+  useEffect(() => {
+    if (active && IS_IOS && status === 'paused') {
+      setShowVideo(true);
+    }
+  }, [active, status]);
 
   if (!active || !nowPlaying) return null;
 

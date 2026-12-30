@@ -107,6 +107,11 @@ export class YouTubeEngine {
     this.preferredCodecs = opus ? ['opus', 'mp4a'] : ['mp4a'];
   }
 
+  private supportsMse(): boolean {
+    shaka.polyfill.installAll();
+    return shaka.Player.isBrowserSupported();
+  }
+
   private async ensurePlayer(): Promise<shaka.Player> {
     if (this.player) return this.player;
     shaka.polyfill.installAll();
@@ -162,7 +167,8 @@ export class YouTubeEngine {
     const started = performance.now();
     trackLog.i(`loading at ${startSec.toFixed(1)}s`, videoId);
     try {
-      const player = await this.ensurePlayer();
+      const useMse = this.supportsMse();
+      const player = useMse ? await this.ensurePlayer() : null;
       this.yt ??= await timed('InnerTube session', videoId, getInnertube);
       void botguard.init().catch((error: unknown) => trackLog.w(`BotGuard init failed: ${String(error)}`, videoId));
 
@@ -187,7 +193,9 @@ export class YouTubeEngine {
         }
         this.checkCurrent(generation);
         try {
-          const track = await this.startStream(player, resolved, startSec, autoplay, generation);
+          const track = player
+            ? await this.startStream(player, resolved, startSec, autoplay, generation)
+            : await this.startNativeStream(resolved, startSec, autoplay, generation);
           trackLog.i(
             `playing via ${track.client}, ${track.format}, first audio after ${Math.round(performance.now() - started)}ms`,
             videoId,
@@ -213,6 +221,94 @@ export class YouTubeEngine {
 
   private checkCurrent(generation: number) {
     if (generation !== this.generation) throw new SupersededError('Replaced by a newer load');
+  }
+
+  private async startNativeStream(
+    resolved: ResolvedPlayer,
+    startSec: number,
+    autoplay: boolean,
+    generation: number,
+  ): Promise<LoadedTrack> {
+    const { videoId, client, info, signed } = resolved;
+    this.adapter?.dispose();
+    this.adapter = null;
+    this.current = { videoId, client, signed };
+    this.direct = null;
+
+    const audioFormats = (info.streaming_data?.adaptive_formats ?? []).filter(
+      (f) => f.has_audio && !f.has_video && (f.url || f.signature_cipher || f.cipher),
+    );
+    const mp4Audio = audioFormats
+      .filter((f) => f.mime_type.includes('audio/mp4') || f.mime_type.includes('mp4a'))
+      .sort((a, b) => (b.bitrate ?? 0) - (a.bitrate ?? 0));
+    const muxedMp4 = (info.streaming_data?.formats ?? [])
+      .filter((f) => f.has_audio && f.mime_type.includes('mp4') && (f.url || f.signature_cipher || f.cipher))
+      .sort((a, b) => (b.bitrate ?? 0) - (a.bitrate ?? 0));
+    const chosen = mp4Audio[0] ?? muxedMp4[0];
+    if (!chosen) {
+      throw new Error('No iOS-compatible MP4/AAC direct audio format available');
+    }
+
+    let rawUrl = await chosen.decipher(this.yt?.session.player);
+    if (usesWebPo(client)) {
+      const pot = await botguard.mint(videoId);
+      if (pot) {
+        const parsed = new URL(rawUrl);
+        parsed.searchParams.set('pot', pot);
+        rawUrl = parsed.toString();
+      }
+    }
+    this.checkCurrent(generation);
+
+    this.audio.src = rawUrl;
+    this.audio.load();
+    if (startSec > 0) {
+      const onMeta = () => {
+        this.audio.removeEventListener('loadedmetadata', onMeta);
+        try {
+          this.audio.currentTime = startSec;
+        } catch {
+          // Ignore seek errors before readyState settles on iOS.
+        }
+      };
+      this.audio.addEventListener('loadedmetadata', onMeta);
+    }
+
+    if (autoplay) {
+      await this.audio.play().catch((error: unknown) => {
+        if (error instanceof DOMException && error.name === 'NotAllowedError') {
+          trackLog.w('iOS autoplay was blocked; waiting for user tap', videoId);
+        } else {
+          throw error;
+        }
+      });
+    }
+    await this.firstAudio(generation);
+    this.checkCurrent(generation);
+    this.direct = resolved;
+
+    const bitrateKbps = chosen.bitrate ? Math.round(chosen.bitrate / 1000) : null;
+    const basic = info.basic_info;
+    return {
+      videoId,
+      title: basic.title ?? '',
+      author: basic.author ?? '',
+      durationSec: basic.duration ?? (Number.isFinite(this.audio.duration) ? Math.round(this.audio.duration) : 0),
+      thumbnails: [...(basic.thumbnail ?? [])]
+        .map((t) => ({ url: t.url, width: t.width, height: t.height }))
+        .sort((a, b) => b.width - a.width),
+      client,
+      format: `${chosen.itag} AAC${bitrateKbps ? ` ${bitrateKbps}kbps` : ''} direct`,
+      stream: {
+        codec: 'AAC',
+        itag: String(chosen.itag),
+        bitrateKbps,
+        sampleRateHz: chosen.audio_sample_rate ? Number(chosen.audio_sample_rate) : null,
+        channels: chosen.audio_channels ?? null,
+        mode: 'direct',
+      },
+      loudnessDb: info.player_config?.audio_config?.loudness_db ?? null,
+    };
   }
 
   private async startStream(
@@ -468,7 +564,13 @@ export class YouTubeEngine {
     this.generation++;
     this.current = null;
     this.direct = null;
-    await this.player?.unload();
+    if (this.player) {
+      await this.player.unload();
+    } else {
+      this.audio.pause();
+      this.audio.removeAttribute('src');
+      this.audio.load();
+    }
     this.adapter?.dispose();
     this.adapter = null;
   }
