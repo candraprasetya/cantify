@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
-import { useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useNavigate } from 'react-router';
 import { PauseIcon, PlayIcon } from '@/components/icons/Transport';
 import { SkeletonBlock } from '@/components/Skeleton';
@@ -88,9 +88,16 @@ function ArtworkWithShimmer({
 function CoverflowHero({ items }: { items: MusicItem[] }) {
   const navigate = useNavigate();
   const [active, setActive] = useState(0);
+  const [entered, setEntered] = useState(false);
+  const [swipeStartX, setSwipeStartX] = useState<number | null>(null);
   const nowId = usePlayer((s) => s.nowPlaying?.videoId);
   const status = usePlayer((s) => s.status);
   const togglePlay = usePlayer((s) => s.togglePlay);
+
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setEntered(true));
+    return () => cancelAnimationFrame(id);
+  }, []);
 
   const visible = useMemo(() => items.slice(0, 9), [items]);
   const safeActive = visible.length ? active % visible.length : 0;
@@ -101,11 +108,31 @@ function CoverflowHero({ items }: { items: MusicItem[] }) {
     setActive((prev) => (prev + delta + visible.length) % visible.length);
   };
 
+  const centerItem = visible[safeActive];
+  const centerThumb = centerItem?.thumbnail ? sizedArtwork(centerItem.thumbnail, 300) : null;
+
   return (
     <section
       aria-label="Featured Discovery"
-      className="relative mx-auto mt-3 mb-7 h-[332px] w-full max-w-[980px] select-none overflow-hidden px-(--body-gutter) max-sm:h-[264px]"
+      onPointerDown={(e) => setSwipeStartX(e.clientX)}
+      onPointerUp={(e) => {
+        if (swipeStartX === null) return;
+        const dx = e.clientX - swipeStartX;
+        setSwipeStartX(null);
+        if (Math.abs(dx) > 42) step(dx < 0 ? 1 : -1);
+      }}
+      onPointerCancel={() => setSwipeStartX(null)}
+      className="relative mx-auto mt-2 mb-4 h-[396px] w-full max-w-[1140px] touch-pan-y select-none overflow-x-clip px-16 pt-4 pb-14 max-sm:h-[304px] max-sm:px-11 max-sm:pt-2 max-sm:pb-10"
     >
+      {/* Subtle ambient glow behind the active cover */}
+      {centerThumb && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute top-1/2 left-1/2 -z-1 size-[260px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-cover bg-center opacity-25 blur-[56px] saturate-150 transition-all duration-700 max-sm:size-[180px]"
+          style={{ backgroundImage: `url(${centerThumb})` }}
+        />
+      )}
+
       <div className="relative flex h-full w-full items-center justify-center">
         {visible.map((item, idx) => {
           const offset = circularOffset(idx, safeActive, visible.length);
@@ -118,19 +145,20 @@ function CoverflowHero({ items }: { items: MusicItem[] }) {
           const isPlaying = isCurrent && status === 'playing';
           const isCenter = offset === 0;
 
-          const scale = isCenter ? 1 : abs === 1 ? 0.84 : 0.68;
-          const translateX = offset * 52;
+          const scale = !entered ? (isCenter ? 0.94 : 0.76) : isCenter ? 1 : abs === 1 ? 0.84 : 0.68;
+          const translateX = !entered ? offset * 18 : offset * 52;
           const zIndex = 30 - abs * 10;
-          const brightness = isCenter ? 1 : abs === 1 ? 0.78 : 0.58;
-          const opacity = abs > 2 ? 0 : isCenter ? 1 : abs === 1 ? 0.94 : 0.72;
+          const brightness = isCenter ? 1 : abs === 1 ? 0.8 : 0.6;
+          const opacity = !entered ? 0 : abs > 2 ? 0 : isCenter ? 1 : abs === 1 ? 0.94 : 0.74;
 
           const style: CSSProperties = {
             transform: `translateX(${translateX}%) scale(${scale})`,
             zIndex,
             opacity,
             filter: `brightness(${brightness})`,
+            transitionDelay: !entered ? `${abs * 45}ms` : '0ms',
             transition:
-              'transform 520ms cubic-bezier(0.16, 1, 0.3, 1), opacity 400ms ease, filter 400ms ease, box-shadow 400ms ease',
+              'transform 560ms cubic-bezier(0.16, 1, 0.3, 1), opacity 460ms ease-out, filter 400ms ease, box-shadow 400ms ease',
           };
 
           const artistText = item.artists.map((a) => a.name).join(', ') || item.subtitle;
@@ -169,9 +197,11 @@ function CoverflowHero({ items }: { items: MusicItem[] }) {
                   step(-1);
                 }
               }}
-              className={`group/hero absolute aspect-square w-[312px] cursor-pointer overflow-hidden rounded-[28px] border border-white/15 bg-quinary max-sm:w-[238px] max-sm:rounded-[22px] ${
+              className={`group/hero absolute aspect-square w-[308px] cursor-pointer overflow-hidden rounded-[28px] border border-white/15 bg-quinary max-sm:w-[216px] max-sm:rounded-[22px] ${
+                abs === 2 ? 'max-sm:pointer-events-none max-sm:opacity-0!' : ''
+              } ${
                 isCenter
-                  ? 'shadow-[0_24px_54px_rgba(0,0,0,0.24)] ring-1 ring-white/25'
+                  ? 'shadow-[0_24px_52px_rgba(0,0,0,0.24)] ring-1 ring-white/25'
                   : 'shadow-[0_14px_32px_rgba(0,0,0,0.16)]'
               }`}
             >
@@ -188,7 +218,7 @@ function CoverflowHero({ items }: { items: MusicItem[] }) {
               {isCenter && (
                 <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-5 max-sm:p-3.5">
                   <div className="min-w-0 flex-1 text-left">
-                    <p className="truncate font-display text-[20px] leading-tight font-medium tracking-[-0.015em] text-white max-sm:text-[16px]">
+                    <p className="truncate font-display text-[20px] leading-tight font-medium tracking-[-0.015em] text-white max-sm:text-[15px]">
                       {item.title}
                     </p>
                     {artistText && (
@@ -225,7 +255,7 @@ function CoverflowHero({ items }: { items: MusicItem[] }) {
             type="button"
             aria-label="Previous featured item"
             onClick={() => step(-1)}
-            className="absolute top-1/2 left-6 z-40 grid size-9 -translate-y-1/2 place-items-center rounded-full border border-quaternary bg-header-material text-primary shadow-sm backdrop-blur-md transition-transform hover:scale-105 active:scale-95 max-sm:left-2"
+            className="absolute top-[calc(50%-18px)] left-3 z-40 grid size-10 -translate-y-1/2 place-items-center rounded-full border border-quaternary bg-header-material text-primary shadow-[0_4px_14px_rgba(0,0,0,0.1)] backdrop-blur-md transition-transform hover:scale-105 active:scale-95 max-sm:top-[calc(50%-12px)] max-sm:left-2 max-sm:size-9"
           >
             <ChevronLeft size={18} />
           </button>
@@ -233,7 +263,7 @@ function CoverflowHero({ items }: { items: MusicItem[] }) {
             type="button"
             aria-label="Next featured item"
             onClick={() => step(1)}
-            className="absolute top-1/2 right-6 z-40 grid size-9 -translate-y-1/2 place-items-center rounded-full border border-quaternary bg-header-material text-primary shadow-sm backdrop-blur-md transition-transform hover:scale-105 active:scale-95 max-sm:right-2"
+            className="absolute top-[calc(50%-18px)] right-3 z-40 grid size-10 -translate-y-1/2 place-items-center rounded-full border border-quaternary bg-header-material text-primary shadow-[0_4px_14px_rgba(0,0,0,0.1)] backdrop-blur-md transition-transform hover:scale-105 active:scale-95 max-sm:top-[calc(50%-12px)] max-sm:right-2 max-sm:size-9"
           >
             <ChevronRight size={18} />
           </button>
