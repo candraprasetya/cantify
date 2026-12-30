@@ -18,7 +18,7 @@ export function SidePanel() {
   return (
     <aside
       key={panel}
-      className="absolute inset-y-0 right-0 z-(--z-web-chrome) flex w-(--side-panel-width) animate-slide-in flex-col glass-material shadow-glass max-sm:w-full"
+      className="liquid-glass absolute inset-y-0 right-0 z-(--z-web-chrome) flex w-(--side-panel-width) animate-slide-in flex-col border-l border-divider shadow-glass max-sm:w-full"
       aria-label={label}
     >
       {panel === 'up-next' ? (

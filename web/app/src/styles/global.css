@@ -36,10 +36,10 @@
   --background-image-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 
   --animate-*: initial;
-  --animate-menu-in: menu-in 0.12s ease-out;
-  --animate-slide-in: slide-in var(--duration-panel) var(--ease-out-panel) forwards;
-  --animate-fade: fade 0.15s ease-out;
-  --animate-zoom: zoom 0.2s ease-out;
+  --animate-menu-in: menu-in 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-slide-in: slide-in 0.34s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  --animate-fade: fade 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-zoom: zoom 0.24s cubic-bezier(0.16, 1, 0.3, 1);
   --animate-fade-in: fade-in 0.4s ease;
   --animate-enter: enter 0.3s var(--ease-out-panel);
   --animate-morph: morph 0.32s var(--ease-out-panel);
@@ -482,15 +482,15 @@
     color: #1d1d1f;
   }
 
-  /* Apple Liquid Glass & tactile spring motion */
+  /* Deep Liquid Glass & tactile spring motion */
   .liquid-glass {
-    background: rgba(255, 255, 255, 0.78);
-    border: 1px solid rgba(255, 255, 255, 0.85);
+    background: rgba(255, 255, 255, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.88);
     backdrop-filter: blur(44px) saturate(210%);
     -webkit-backdrop-filter: blur(44px) saturate(210%);
     box-shadow:
       0 12px 38px rgba(0, 0, 0, 0.1),
-      inset 0 1.5px 0 rgba(255, 255, 255, 0.95),
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.96),
       inset 0 -1px 0 rgba(0, 113, 227, 0.1);
   }
 

@@ -12,6 +12,7 @@ import { enabledSources } from '@/lyrics/settings';
 import { sourceById, type LyricsSourceId } from '@/lyrics/sources';
 import { useLyrics, useLyricsUi } from '@/lyrics/useLyrics';
 import { getAudio, getPlayhead, onPlayheadSeek, usePlayer } from '@/state/player';
+import { useUi } from '@/state/ui';
 import { LyricsSettings } from './LyricsSettings';
 
 type AmLyricsElement = HTMLElement & {
@@ -86,6 +87,12 @@ const FULL_SIZE =
   ' --am-lyrics-line-height: 1.2; --am-lyrics-line-spacing: calc(var(--bitchord-lyric-size, 34px) * 0.7);' +
   ' --lyrics-scroll-padding-top: 30%; --am-lyrics-inline-padding: 0px; }';
 
+const LIGHT_PANEL_THEME =
+  ':host([data-light]) { --am-lyrics-highlight-color: #0071e3; --lyplus-text-primary: #1d1d1f; --lyplus-text-secondary: rgba(29, 29, 31, 0.56); color: #1d1d1f; }' +
+  ':host([data-light]) .lyrics-line { color: rgba(29, 29, 31, 0.72); }' +
+  ':host([data-light]) .lyrics-line.active, :host([data-light]) .lyrics-line.lyrics-activest { color: #0071e3; }' +
+  ':host([data-light]) .lyrics-toolbar button { color: #1d1d1f; }';
+
 /**
  * am-lyrics, exactly as it is, fed our TTML and a steered clock (prompt §10.2).
  * The clock reads the media time each frame, stamps the reading with when it
@@ -101,6 +108,11 @@ function LyricsView({ ttml, full }: { ttml: string; full: boolean }) {
   const playbackMode = usePlayer((s) => s.playbackMode);
   const status = usePlayer((s) => s.status);
   const videoId = usePlayer((s) => s.nowPlaying?.videoId);
+  const theme = useUi((s) => s.theme);
+  const isDark =
+    theme === 'dark' ||
+    (theme === 'system' && typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches);
+  const isLightPanel = !full && !isDark;
   const ready = status !== 'idle' && status !== 'loading';
 
   // Created by hand, with its TTML set before it's attached: am-lyrics starts
@@ -112,10 +124,13 @@ function LyricsView({ ttml, full }: { ttml: string; full: boolean }) {
     el.ttml = ttml;
     el.interpolate = true;
     el.autoScroll = true;
-    el.highlightColor = '#ffffff';
+    el.highlightColor = isLightPanel ? '#0071e3' : '#ffffff';
     el.fontFamily = LYRIC_FONT;
-    el.className = 'block min-h-0 flex-1 overflow-hidden [--am-lyrics-highlight-color:#fff]';
+    el.className = isLightPanel
+      ? 'block min-h-0 flex-1 overflow-hidden [--am-lyrics-highlight-color:#0071e3]'
+      : 'block min-h-0 flex-1 overflow-hidden [--am-lyrics-highlight-color:#fff]';
     el.toggleAttribute('data-full', full);
+    el.toggleAttribute('data-light', isLightPanel);
     const onLineClick = (event: Event) => {
       const timestamp = (event as CustomEvent<{ timestamp: number }>).detail?.timestamp;
       if (typeof timestamp === 'number') usePlayer.getState().seek(timestamp / 1000);
@@ -130,7 +145,7 @@ function LyricsView({ ttml, full }: { ttml: string; full: boolean }) {
       const root = el.shadowRoot;
       if (!root) return;
       const sheet = new CSSStyleSheet();
-      sheet.replaceSync(HIDE_FOOTER + FAR_LINES + FULL_SIZE);
+      sheet.replaceSync(HIDE_FOOTER + FAR_LINES + FULL_SIZE + LIGHT_PANEL_THEME);
       root.adoptedStyleSheets = [...root.adoptedStyleSheets, sheet];
       // The full-screen column fades its top edge, but am-lyrics' toolbar
       // (romanize, translate, download) sits at the top of the same scroller
@@ -152,6 +167,16 @@ function LyricsView({ ttml, full }: { ttml: string; full: boolean }) {
     // Mounted once; a new provider's TTML is handed over below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    const el = element.current;
+    if (!el) return;
+    el.highlightColor = isLightPanel ? '#0071e3' : '#ffffff';
+    el.className = isLightPanel
+      ? 'block min-h-0 flex-1 overflow-hidden [--am-lyrics-highlight-color:#0071e3]'
+      : 'block min-h-0 flex-1 overflow-hidden [--am-lyrics-highlight-color:#fff]';
+    el.toggleAttribute('data-light', isLightPanel);
+  }, [isLightPanel]);
 
   useEffect(() => {
     if (element.current && element.current.ttml !== ttml) {
